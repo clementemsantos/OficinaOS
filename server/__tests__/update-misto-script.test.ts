@@ -17,6 +17,7 @@ case "$1" in
 -v) exit 0;;
 docker) shift; exec docker "$@";;
 install|cp|chmod|test) exit 0;;
+cat) echo fixture-dump; exit 0;;
 tee) /bin/cat > /dev/null; exit 0;;
 bash) echo verify >> "$EVENTS"; [[ "\${FAIL_VERIFY:-0}" == 0 ]]; exit $?;;
 *) exit 99;;
@@ -25,14 +26,28 @@ esac
 const dockerMock = String.raw`#!/bin/bash
 case "$1" in
 inspect) echo fixture-image; exit 0;;
+image) echo reserve >> "$EVENTS"; exit 0;;
 cp) echo uploads >> "$EVENTS"; exit 0;;
 exec)
-  if [[ "$2" == oficinaos-misto-db-1 ]]; then echo fixture-dump; echo dump >> "$EVENTS"; exit 0; fi
+  shift
+  [[ "$1" == -i ]] && shift
+  container="$1"
+  shift
+  if [[ "$container" == oficinaos-misto-db-1 ]]; then
+    case "$*" in
+      *createdb*) echo createdb >> "$EVENTS"; exit 0;;
+      *dropdb*) echo dropdb >> "$EVENTS"; exit 0;;
+      *pg_restore*) /bin/cat >/dev/null; echo restore >> "$EVENTS"; [[ "\${FAIL_RESTORE:-0}" == 0 ]]; exit $?;;
+      *pg_dump*) echo fixture-dump; echo dump >> "$EVENTS"; exit 0;;
+    esac
+  fi
+  if [[ "$*" == *process.env.DATABASE_URL* ]]; then echo postgresql://fixture:fixture@db:5432/fixture_copy; exit 0; fi
   echo health >> "$EVENTS"; [[ "\${FAIL_HEALTH:-0}" == 0 ]]; exit $?;;
 compose)
   for arg in "$@"; do
     case "$arg" in
       build) echo build >> "$EVENTS"; [[ "\${FAIL_BUILD:-0}" == 0 ]]; exit $?;;
+      run) echo migrate-test >> "$EVENTS"; [[ "\${FAIL_MIGRATE:-0}" == 0 ]]; exit $?;;
       up) echo up >> "$EVENTS"; exit 0;;
       logs) echo logs >> "$EVENTS"; exit 0;;
     esac
@@ -41,6 +56,7 @@ esac
 exit 98
 `;
 const gitMock = String.raw`#!/bin/bash
+if [[ "$1" == rev-parse ]]; then echo fixture-commit; exit 0; fi
 if [[ "$1" == diff && "\${DIRTY_CODE:-0}" == 1 ]]; then echo server/index.ts; fi
 exit 0
 `;
@@ -58,6 +74,10 @@ function run(flags: Record<string, string | undefined>) {
     );
     writeFileSync(join(repo, "compose.misto.yaml"), "# fixture");
     writeFileSync(join(repo, ".env.misto"), "# no real credentials");
+    writeFileSync(
+      join(repo, "package.json"),
+      JSON.stringify({ version: "1.0.22" })
+    );
     for (const [name, content] of Object.entries({
       sudo: sudoMock,
       docker: dockerMock,
@@ -106,7 +126,12 @@ describe.skipIf(process.platform === "win32")(
         "dump",
         "verify",
         "uploads",
+        "reserve",
         "build",
+        "createdb",
+        "restore",
+        "migrate-test",
+        "dropdb",
         "up",
         "health",
       ]);
@@ -119,6 +144,16 @@ describe.skipIf(process.platform === "win32")(
       expect(result.failed).toBe(true);
       expect(result.events).not.toContain("build");
       expect(result.events).not.toContain("up");
+    });
+    it.each([
+      { FAIL_RESTORE: "1" },
+      { FAIL_MIGRATE: "1" },
+    ])("leaves the live app untouched and removes the temporary database on test failure: %j", (flags) => {
+      const result = run(flags);
+      expect(result.failed).toBe(true);
+      expect(result.events).toContain("dropdb");
+      expect(result.events).not.toContain("up");
+      expect(result.output).not.toContain("health OK");
     });
     it("keeps the current app untouched if the new build fails", () => {
       const result = run({ FAIL_BUILD: "1" });

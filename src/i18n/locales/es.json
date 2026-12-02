@@ -2743,5 +2743,18 @@
     "filter": "Apply filters",
     "clear": "Clear filters",
     "mixed": "Parts and products"
-  }
+  },
+  "auth_forgot_password_no_email_desc": "Esta tienda no puede enviar correos electrónicos; en su lugar, recupera el acceso localmente.",
+  "auth_no_email_title": "Esta tienda no tiene configurado el envío de correo electrónico.",
+  "auth_no_email_employee_label": "Empleado:",
+  "auth_no_email_employee": "Pídale a un administrador que restablezca su contraseña en Configuración → Usuarios → Restablecer contraseña.",
+  "auth_no_email_owner_label": "Propietario/administrador:",
+  "auth_no_email_owner": "en el ordenador donde está instalado OficinaOS, haga clic en el icono de la bandeja de OficinaOS → «Recuperar acceso…».",
+  "copy": "Copiar",
+  "copied": "copiado",
+  "reset_password_done_title": "Restablecer contraseña",
+  "reset_password_done_desc": "Contraseña temporal para {{name}}: cópiala ahora y no se volverá a mostrar.",
+  "reset_password_temporary": "Contraseña temporal",
+  "reset_password_must_change_hint": "El usuario debe cambiar esta contraseña al iniciar sesión por primera vez.",
+  "errors.email_not_configured": "Esta tienda no tiene configurada la entrega de correo electrónico: use la recuperación local o pregunte a un administrador"
 }

@@ -2959,5 +2959,18 @@
     "retry": "Try again",
     "stock_summary": "{{parts}} parts to review · {{quantity}} total suggested units",
     "stock_quantity": "Current stock"
-  }
+  },
+  "auth_forgot_password_no_email_desc": "This shop cannot send email — recover access locally instead.",
+  "auth_no_email_title": "This shop has no email delivery configured.",
+  "auth_no_email_employee_label": "Employee:",
+  "auth_no_email_employee": "ask an administrator to reset your password in Settings → Users → Reset password.",
+  "auth_no_email_owner_label": "Owner/administrator:",
+  "auth_no_email_owner": "on the computer where OficinaOS is installed, click the OficinaOS tray icon → «Recover access…».",
+  "copy": "Copy",
+  "copied": "Copied",
+  "reset_password_done_title": "Password reset",
+  "reset_password_done_desc": "Temporary password for {{name}} — copy it now, it won't be shown again.",
+  "reset_password_temporary": "Temporary password",
+  "reset_password_must_change_hint": "The user must change this password at first login.",
+  "errors.email_not_configured": "This shop has no email delivery configured — use local recovery or ask an administrator"
 }

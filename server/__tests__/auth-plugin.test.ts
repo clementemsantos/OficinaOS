@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   isAccountLocked: vi.fn().mockReturnValue(false),
   resetFailedAttempts: vi.fn(),
   auditCreate: vi.fn(),
+  isEmailConfigured: vi.fn(() => false),
 }));
 
 const fakeAuth = {
@@ -21,6 +22,10 @@ const fakeAuth = {
 vi.mock("../lib/auth.js", () => ({
   createAuth: () => fakeAuth,
   getSessionFromRequest: mocks.getSessionFromRequest,
+}));
+
+vi.mock("../lib/email.js", () => ({
+  isEmailConfigured: mocks.isEmailConfigured,
 }));
 
 vi.mock("../services/account-lockout.service.js", () => ({
@@ -87,6 +92,7 @@ function buildApp() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.isAccountLocked.mockReturnValue(false);
+  mocks.isEmailConfigured.mockReturnValue(false);
   mocks.getSessionFromRequest.mockResolvedValue(baseSession);
   mocks.userFindUnique.mockResolvedValue(null);
   mocks.userFindFirst.mockResolvedValue(null);
@@ -248,5 +254,46 @@ describe("WS origin guard", () => {
   it("rejects origins outside the trusted set even with matching suffixes", () => {
     expect(originAllowed("https://oficinaos.app.evil.com")).toBe(false);
     expect(originAllowed("null")).toBe(false);
+  });
+});
+
+describe("recovered password reset capability", () => {
+  it("returns only the email capability to anonymous users", async () => {
+    mocks.getSessionFromRequest.mockResolvedValue(null);
+    const app = await buildApp();
+    const response = await app.inject({ url: "/api/auth/recovery-options" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ email: false });
+    await app.close();
+  });
+  it("does not claim to send password-reset email without SMTP", async () => {
+    const app = await buildApp();
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/auth/request-password-reset",
+      payload: { email: "test@example.test" },
+    });
+    expect(response.statusCode).toBe(503);
+    expect(response.json().code).toBe("EMAIL_NOT_CONFIGURED");
+    expect(mocks.authHandler).not.toHaveBeenCalled();
+    await app.close();
+  });
+  it("forwards reset requests to the auth handler when email is configured", async () => {
+    mocks.isEmailConfigured.mockReturnValue(true);
+    mocks.authHandler.mockResolvedValue(
+      new Response(JSON.stringify({ status: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })
+    );
+    const app = await buildApp();
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/auth/request-password-reset",
+      payload: { email: "test@example.test" },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(mocks.authHandler).toHaveBeenCalledTimes(1);
+    await app.close();
   });
 });

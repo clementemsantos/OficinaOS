@@ -2959,5 +2959,18 @@
     "retry": "Tentar novamente",
     "stock_summary": "{{parts}} peças a analisar · {{quantity}} unidades sugeridas no total",
     "stock_quantity": "Stock atual"
-  }
+  },
+  "auth_forgot_password_no_email_desc": "Esta loja não pode enviar emails. Em vez disso, recupere o acesso localmente.",
+  "auth_no_email_title": "Esta loja não tem entrega de email configurada.",
+  "auth_no_email_employee_label": "Funcionário:",
+  "auth_no_email_employee": "peça a um administrador para repor a sua palavra-passe em Definições → Utilizadores → Repor palavra-passe.",
+  "auth_no_email_owner_label": "Proprietário/administrador:",
+  "auth_no_email_owner": "no computador onde está instalado o OficinaOS, clique no ícone da bandeja do OficinaOS → «Recuperar acesso…».",
+  "copy": "Cópia",
+  "copied": "Copiado",
+  "reset_password_done_title": "Redefinição de palavra-passe",
+  "reset_password_done_desc": "Palavra-passe temporária para {{name}} — copie-a agora, não será mostrada novamente.",
+  "reset_password_temporary": "Palavra-passe temporária",
+  "reset_password_must_change_hint": "O utilizador deverá alterar esta password no primeiro login.",
+  "errors.email_not_configured": "Esta loja não tem a entrega de email configurada – utilize a recuperação local ou pergunte a um administrador"
 }

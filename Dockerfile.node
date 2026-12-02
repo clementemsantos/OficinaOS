@@ -17,6 +17,9 @@ COPY . .
 RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" ./node_modules/.bin/prisma generate
 RUN ./node_modules/.bin/vite build
 
+ARG OFICINAOS_REVISION=unknown
+LABEL org.opencontainers.image.revision="${OFICINAOS_REVISION}"
+
 ENV NODE_ENV=production
 EXPOSE 4000
 

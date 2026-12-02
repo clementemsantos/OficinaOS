@@ -2743,5 +2743,18 @@
     "filter": "Apply filters",
     "clear": "Clear filters",
     "mixed": "Parts and products"
-  }
+  },
+  "auth_forgot_password_no_email_desc": "Cette boutique ne peut pas envoyer d'e-mails – récupérez plutôt l'accès localement.",
+  "auth_no_email_title": "Cette boutique n'a pas configuré la livraison par e-mail.",
+  "auth_no_email_employee_label": "Employé:",
+  "auth_no_email_employee": "demandez à un administrateur de réinitialiser votre mot de passe dans Paramètres → Utilisateurs → Réinitialiser le mot de passe.",
+  "auth_no_email_owner_label": "Propriétaire/administrateur :",
+  "auth_no_email_owner": "sur l'ordinateur sur lequel OficinaOS est installé, cliquez sur l'icône de la barre d'état OficinaOS → « Récupérer l'accès… ».",
+  "copy": "Copie",
+  "copied": "Copié",
+  "reset_password_done_title": "Réinitialisation du mot de passe",
+  "reset_password_done_desc": "Mot de passe temporaire pour {{name}} : copiez-le maintenant, il ne s'affichera plus.",
+  "reset_password_temporary": "Mot de passe temporaire",
+  "reset_password_must_change_hint": "L'utilisateur doit modifier ce mot de passe lors de sa première connexion.",
+  "errors.email_not_configured": "Cette boutique n'a pas configuré la livraison des e-mails : utilisez la récupération locale ou demandez à un administrateur"
 }
