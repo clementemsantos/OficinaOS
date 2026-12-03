@@ -20,6 +20,8 @@ export interface IntakeFormData {
   deposit: string;
   deviceCategory: string;
   deviceUnlockCode: string;
+  deviceUnlockPattern: string;
+  equipmentReceived: boolean | null;
   estimatedCost: string;
   estimatedDelivery: string;
   hasLoanerDevice: boolean;
@@ -78,6 +80,8 @@ export const INITIAL_FORM: IntakeFormData = {
   color: "",
   conditionNotes: "",
   deviceUnlockCode: "",
+  deviceUnlockPattern: "",
+  equipmentReceived: null,
   imei: "",
   customerEmail: "",
   customerId: "",
@@ -144,6 +148,8 @@ const SERVER_FIELD_MAP: Record<string, ServerFieldTarget> = {
   deviceBrandId: ["brand", 1],
   deviceModel: ["model", 1],
   deviceUnlockCode: ["deviceUnlockCode", 1],
+  deviceUnlockPattern: ["deviceUnlockPattern", 1],
+  equipmentReceived: ["equipmentReceived", 1],
   estimatedCost: ["estimatedCost", 2],
   estimatedDate: ["estimatedDelivery", 2],
   hasLoanerDevice: ["hasLoanerDevice", 2],

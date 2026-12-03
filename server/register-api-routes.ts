@@ -1,5 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import { aiRoutes } from "./routes/ai.js";
+import {
+  appointmentsRoutes,
+  publicAppointmentRoutes,
+} from "./routes/appointments";
 import { atlasRoutes } from "./routes/atlas.js";
 import { atlasCasesRoutes } from "./routes/atlas-cases.js";
 import { authRoutes } from "./routes/auth.js";
@@ -32,6 +36,7 @@ import { orderFinanceRoutes } from "./routes/order-finance.js";
 import { partRequestsRoutes } from "./routes/part-requests.js";
 import { partsRoutes } from "./routes/parts.js";
 import { paymentRoutes } from "./routes/payments.js";
+import { phoneCompanionRoutes } from "./routes/phone-companion";
 import { publicRoutes } from "./routes/public.js";
 import { purchaseOrdersRoutes } from "./routes/purchase-orders.js";
 import { receiptRoutes } from "./routes/receipts.js";
@@ -53,6 +58,9 @@ import { workflowRoutes } from "./routes/workflow.js";
 
 export async function registerApiRoutes(app: FastifyInstance): Promise<void> {
   await app.register(authRoutes);
+  await app.register(phoneCompanionRoutes, { prefix: "/api/phone-companion" });
+  await app.register(appointmentsRoutes, { prefix: "/api/appointments" });
+  await app.register(publicAppointmentRoutes, { prefix: "/api/public" });
   await app.register(demoRoutes);
   await app.register(setupRoutes);
   app.register(healthRoutes);

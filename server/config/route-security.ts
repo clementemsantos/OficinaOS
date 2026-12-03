@@ -294,6 +294,16 @@ export const routeSecurity: [string, RouteSecurityOverride][] = [
   // Public remote signature (/sign/:token) — anonymous customer page; the
   // bearer token is the secret, the IP budget just caps probing/retries.
   [
+    "/api/public/appointments",
+    {
+      rateLimit: {
+        max: 30,
+        timeWindow: "1 minute",
+        keyGenerator: lookupKeyGenerator,
+      },
+    },
+  ],
+  [
     "/api/public/sign",
     {
       csrf: false,

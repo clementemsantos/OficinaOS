@@ -9,6 +9,7 @@ import {
   uploadClaimPhotoSchema,
 } from "@shared/schemas/return-claim.schema.js";
 import type { FastifyPluginAsync } from "fastify";
+import { z } from "zod";
 import { requirePermission } from "../middlewares/rbac.js";
 import {
   create as createClaim,
@@ -22,6 +23,7 @@ import {
   triage,
   uploadPhoto,
 } from "../services/return-claim.service.js";
+import { parseInput } from "../utils/parse-input";
 import { getRole, getUserId } from "../utils/request.js";
 import { resolveZodErrors } from "../utils/resolve-validation-messages.js";
 
@@ -197,7 +199,16 @@ export const returnClaimsRoutes: FastifyPluginAsync = async (app) => {
     async (req, reply) => {
       const { id } = req.params as { id: string };
       const userId = getUserId(req);
-      const result = await spawnRework(app.prisma, id, userId);
+      const custody = parseInput(
+        z.object({ equipmentReceived: z.boolean() }),
+        req.body
+      );
+      const result = await spawnRework(
+        app.prisma,
+        id,
+        userId,
+        custody.equipmentReceived
+      );
       throwIfError(result);
       return reply.status(201).send(result);
     }

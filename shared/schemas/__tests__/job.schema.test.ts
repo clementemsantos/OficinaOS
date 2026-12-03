@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createJobSchema, updateJobSchema } from "../job.schema";
 
 const VALID_JOB = {
+  equipmentReceived: true,
   customerName: "Maria",
   customerPhone: "912345678",
   deviceBrand: "Apple",

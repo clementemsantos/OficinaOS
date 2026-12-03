@@ -55,10 +55,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const handleIntakeSubmit = useCallback(
     async (data: IntakeFormData) => {
       try {
+        if (data.equipmentReceived === null) {
+          return;
+        }
         // The terms text is frozen into the signed document — send exactly
         // what the signature pad showed, in the UI language the customer saw.
         const job = await createJob({
           ...buildJobPayload(data),
+          equipmentReceived: data.equipmentReceived,
           intakeTermsText: t("intake.terms_text"),
           intakeLocale: i18n.language,
         });

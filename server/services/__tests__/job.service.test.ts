@@ -852,6 +852,60 @@ describe("update", () => {
   });
 });
 
+describe("reopening completed repairs", () => {
+  it("requires a reason and clears QC without changing financial records", async () => {
+    const prisma = mockPrisma({
+      pickupChallenge: { deleteMany: vi.fn(async () => ({ count: 1 })) },
+    });
+    (prisma.job.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "j1",
+      status: "DONE",
+      technicianId: "u1",
+      partsUsed: [],
+      repairs: [],
+    });
+    (prisma.job.update as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "j1",
+      status: "IN_REPAIR",
+      partsUsed: [],
+      repairs: [],
+    });
+    await expect(
+      transitionStatus(
+        prisma,
+        "j1",
+        "IN_REPAIR",
+        "u1",
+        { prisma },
+        { requestingRole: "OWNER" }
+      )
+    ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    await transitionStatus(
+      prisma,
+      "j1",
+      "IN_REPAIR",
+      "u1",
+      { prisma },
+      { requestingRole: "OWNER", reason: "Touch failed after final checks" }
+    );
+    expect(prisma.job.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          status: "IN_REPAIR",
+          qcChecklist: expect.anything(),
+        }),
+      })
+    );
+    expect(prisma.pickupChallenge.deleteMany).toHaveBeenCalledWith({
+      where: { jobId: "j1" },
+    });
+    const mutation = (prisma.job.update as ReturnType<typeof vi.fn>).mock
+      .calls[0][0].data;
+    expect(mutation).not.toHaveProperty("depositAmount");
+    expect(mutation).not.toHaveProperty("payments");
+  });
+});
+
 describe("create", () => {
   let prisma: ReturnType<typeof mockPrisma>;
 
@@ -869,6 +923,7 @@ describe("create", () => {
         conditionNotes: undefined,
         customerEmail: undefined,
         customerId: undefined,
+        equipmentReceived: true,
         customerName: "Test",
         customerPhone: "+1234567890",
         depositAmount: undefined,
@@ -901,6 +956,7 @@ describe("create", () => {
         conditionNotes: undefined,
         customerEmail: undefined,
         customerId: undefined,
+        equipmentReceived: true,
         customerName: "Test",
         customerPhone: "+1234567890",
         depositAmount: undefined,
@@ -933,6 +989,7 @@ describe("create", () => {
         conditionNotes: undefined,
         customerEmail: undefined,
         customerId: undefined,
+        equipmentReceived: true,
         customerName: "Test",
         customerPhone: "+1234567890",
         depositAmount: undefined,
@@ -966,6 +1023,7 @@ describe("create", () => {
         conditionNotes: undefined,
         customerEmail: undefined,
         customerId: "invalid-customer",
+        equipmentReceived: true,
         customerName: "Test",
         customerPhone: "+1234567890",
         depositAmount: undefined,

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { EquipmentCustody } from "@/components/modules/jobs/equipment-custody";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
@@ -16,13 +17,20 @@ export default function QuickIntakeForm() {
   const [deviceModel, setDeviceModel] = useState("");
   const [reportedProblem, setReportedProblem] = useState("");
   const [estimatedCost, setEstimatedCost] = useState("");
+  const [equipmentReceived, setEquipmentReceived] = useState<boolean | null>(
+    null
+  );
   const [expanded, setExpanded] = useState(false);
   const isCreating = useJobsStore((s) => s.isCreatingJob);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (equipmentReceived === null) {
+      return;
+    }
     try {
       await useJobsStore.getState().createJob({
+        equipmentReceived,
         customerName,
         customerPhone,
         deviceBrand,
@@ -34,6 +42,7 @@ export default function QuickIntakeForm() {
             ? undefined
             : Number.parseFloat(estimatedCost) || 0,
       });
+      setEquipmentReceived(null);
       setCustomerName("");
       setCustomerPhone("");
       setDeviceBrand("");
@@ -120,6 +129,10 @@ export default function QuickIntakeForm() {
               />
             </Field>
           </div>
+          <EquipmentCustody
+            onChange={setEquipmentReceived}
+            value={equipmentReceived}
+          />
           <Field label={t("front_desk.issue_description")} required>
             <Textarea
               maxLength={2000}

@@ -142,6 +142,7 @@ describe("Warranty return notification", () => {
       url: "/api/jobs",
       payload: {
         reportedProblem: "Broken again",
+        equipmentReceived: true,
         deviceBrand: "Apple",
         deviceModel: "iPhone 15",
         estimatedCost: 5000,
@@ -182,6 +183,7 @@ describe("Warranty return notification", () => {
       url: "/api/jobs",
       payload: {
         reportedProblem: "Broken again",
+        equipmentReceived: true,
         deviceBrand: "Apple",
         deviceModel: "iPhone 15",
         estimatedCost: 5000,
@@ -217,6 +219,7 @@ describe("Warranty return notification", () => {
       url: "/api/jobs",
       payload: {
         reportedProblem: "Broken screen",
+        equipmentReceived: false,
         deviceBrand: "Samsung",
         deviceModel: "Galaxy S24",
         estimatedCost: 3000,

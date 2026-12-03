@@ -33,7 +33,12 @@ const BLOCKED_TABLES = new Set([
 ]);
 
 const BLOCKED_COLUMNS: Record<string, Set<string>> = {
-  jobs: new Set(["accesscode", "deviceunlockcode", "intakesignaturedataurl"]),
+  jobs: new Set([
+    "accesscode",
+    "deviceunlockcode",
+    "deviceunlockpattern",
+    "intakesignaturedataurl",
+  ]),
   users: new Set(["password"]),
 };
 

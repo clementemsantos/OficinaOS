@@ -2,6 +2,7 @@ import { LANGUAGES } from "@shared/constants";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { EquipmentCustodySummary } from "@/components/modules/jobs/equipment-custody";
 import SignaturePad from "@/components/reports/signature-pad";
 import { Icon } from "@/components/ui/icon";
 import api, { type ApiError } from "@/lib/api";
@@ -42,6 +43,7 @@ interface PublicDocument {
   customerName: string;
   deposit: number | null;
   device: string;
+  equipmentReceived: boolean | null;
   estimatedCost: number | null;
   estimatedDelivery: string | null;
   problem: string;
@@ -241,6 +243,9 @@ export default function SignPage() {
                         </dd>
                       </div>
                     )}
+                    <EquipmentCustodySummary
+                      value={document.equipmentReceived}
+                    />
                     {document.estimatedDelivery && (
                       <div className="flex justify-between gap-4">
                         <dt className="text-on-surface-variant">

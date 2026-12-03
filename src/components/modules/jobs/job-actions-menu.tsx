@@ -42,7 +42,11 @@ export default function JobActionsMenu({ job }: JobActionsMenuProps) {
   // payment, receipt) — the detail-page status popover collects those.
   const statusTransitions = validTransitions.filter(
     (s) =>
-      s !== "CANCELLED" && s !== "ON_HOLD" && s !== "DONE" && s !== "DELIVERED"
+      s !== "CANCELLED" &&
+      s !== "ON_HOLD" &&
+      s !== "DONE" &&
+      s !== "DELIVERED" &&
+      !(job.status === "DONE" && s === "IN_REPAIR")
   );
   const canCancel = validTransitions.includes("CANCELLED");
   const hasPhone = Boolean(job.rawJob?.customer?.phone);

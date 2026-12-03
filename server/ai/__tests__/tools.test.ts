@@ -108,6 +108,7 @@ describe("executeQueryDatabase — protected columns", () => {
     for (const sql of [
       'SELECT "accessCode" FROM jobs',
       'SELECT "deviceUnlockCode" FROM jobs',
+      'SELECT "deviceUnlockPattern" FROM jobs',
       'SELECT "intakeSignatureDataUrl" FROM jobs',
       'SELECT "accessCode" AS token FROM jobs',
     ]) {

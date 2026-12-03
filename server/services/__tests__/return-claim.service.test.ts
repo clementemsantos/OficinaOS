@@ -323,7 +323,12 @@ describe("spawnRework", () => {
 
   it("returns RETURN_CLAIM_NOT_FOUND when missing", async () => {
     prisma.returnClaim.findUnique.mockResolvedValue(null);
-    const result = await spawnRework(prisma as never, "missing", "user-1");
+    const result = await spawnRework(
+      prisma as never,
+      "missing",
+      "user-1",
+      true
+    );
     expect(result).toEqual({ error: "RETURN_CLAIM_NOT_FOUND" });
   });
 
@@ -332,7 +337,7 @@ describe("spawnRework", () => {
       id: "rc-1",
       status: "RESOLVED",
     });
-    const result = await spawnRework(prisma as never, "rc-1", "user-1");
+    const result = await spawnRework(prisma as never, "rc-1", "user-1", true);
     expect(result).toEqual({ error: "RETURN_CLAIM_NOT_OPEN" });
   });
 
@@ -342,7 +347,7 @@ describe("spawnRework", () => {
       status: "OPEN",
       reworkJobId: "rework-1",
     });
-    const result = await spawnRework(prisma as never, "rc-1", "user-1");
+    const result = await spawnRework(prisma as never, "rc-1", "user-1", true);
     expect(result).toEqual({ error: "RETURN_CLAIM_HAS_REWORK_JOB" });
   });
 });

@@ -72,6 +72,18 @@ export const NAV_ITEMS: NavItem[] = [
     perm: { jobs: ["view"] },
   },
   {
+    icon: "phone",
+    labelKey: "phone_companion.title",
+    to: "/phone",
+    perm: { customers: ["view"] },
+  },
+  {
+    icon: "calendar_month",
+    labelKey: "appointments.title",
+    to: "/appointments",
+    perm: { jobs: ["view"] },
+  },
+  {
     icon: "inbox",
     labelKey: "requests_nav",
     to: "/requests",

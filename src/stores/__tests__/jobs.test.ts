@@ -144,6 +144,7 @@ describe("useJobsStore", () => {
 
       const result = await act(() =>
         useJobsStore.getState().createJob({
+          equipmentReceived: true,
           customerName: "John",
           customerPhone: "123",
           deviceBrand: "Apple",
@@ -167,6 +168,7 @@ describe("useJobsStore", () => {
       await expect(
         act(() =>
           useJobsStore.getState().createJob({
+            equipmentReceived: true,
             customerName: "John",
             customerPhone: "123",
             deviceBrand: "Apple",

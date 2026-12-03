@@ -23,6 +23,8 @@ export function buildJobPayload(data: IntakeFormData) {
     reportedProblem: data.reportedProblem,
     conditionNotes: data.conditionNotes || undefined,
     deviceUnlockCode: data.deviceUnlockCode || undefined,
+    deviceUnlockPattern: data.deviceUnlockPattern || undefined,
+    equipmentReceived: data.equipmentReceived,
     accessories: data.accessories.length > 0 ? data.accessories : undefined,
     intakeChecklist:
       Object.keys(data.checklist).length > 0 ? data.checklist : undefined,

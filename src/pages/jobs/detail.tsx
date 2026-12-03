@@ -8,6 +8,8 @@ import { Can } from "@/components/modules/can";
 import EditCustomerDialog from "@/components/modules/customers/edit-customer-dialog";
 import CostSummary from "@/components/modules/jobs/cost-summary";
 import DeliveryPanel from "@/components/modules/jobs/delivery-panel";
+import { EditRepairRecord } from "@/components/modules/jobs/edit-repair-record";
+import { EquipmentCustodySummary } from "@/components/modules/jobs/equipment-custody";
 import { EquipmentHistory } from "@/components/modules/jobs/equipment-history";
 import JobIntakeChips from "@/components/modules/jobs/job-intake-chips";
 import JobNotesSection from "@/components/modules/jobs/job-notes-section";
@@ -23,6 +25,7 @@ import JobWaitingPartsSection from "@/components/modules/jobs/job-waiting-parts-
 import StatusHistoryTimeline from "@/components/modules/jobs/status-history-timeline";
 import StatusPopover from "@/components/modules/jobs/status-popover";
 import TechnicianSelect from "@/components/modules/jobs/technician-select";
+import { UnlockPatternSummary } from "@/components/modules/jobs/unlock-pattern";
 import CreateWizardModal from "@/components/modules/returns/create-wizard-modal";
 import { RecordWorkflow } from "@/components/modules/tasks/record-workflow";
 import { Icon } from "@/components/ui/icon";
@@ -350,6 +353,8 @@ export default function JobDetailPage() {
             </div>
           )}
           <LoanerSpec job={job} />
+          <EquipmentCustodySummary value={job.equipmentReceived} />
+          <UnlockPatternSummary value={job.deviceUnlockPattern} />
           {job.deviceUnlockCode && (
             <div>
               <p className="font-label text-[11px] text-on-surface-variant uppercase tracking-widest">
@@ -437,6 +442,19 @@ export default function JobDetailPage() {
             <Icon className="text-[18px]" name="label" />
             {t("jobs_detail_print_label")}
           </button>
+          <Link
+            className="rounded-xl bg-surface-container-lowest px-4 py-3 text-primary"
+            to={`/appointments?${new URLSearchParams({ jobId: job.id, customerId: job.customerId, title: job.jobCode })}`}
+          >
+            {t("appointments.new")}
+          </Link>
+          <Can perm={{ jobs: ["edit"] }}>
+            <EditRepairRecord
+              job={job}
+              key={`${job.id}-${job.updatedAt}`}
+              onChanged={() => fetchJob()}
+            />
+          </Can>
           <Can perm={{ returns: ["create"] }}>
             {job.status === "DELIVERED" && (
               <button

@@ -52,6 +52,9 @@ const PreCheckPage = lazy(() => import("@/pages/pre-check"));
 const ProfilePage = lazy(() => import("@/pages/profile"));
 const RepairsPage = lazy(() => import("@/pages/repairs"));
 const ReportsPage = lazy(() => import("@/pages/reports"));
+const PhoneCompanionPage = lazy(() => import("@/pages/phone-companion"));
+const AppointmentsPage = lazy(() => import("@/pages/appointments"));
+const PublicAppointmentPage = lazy(() => import("@/pages/appointments/public"));
 const RequestsPage = lazy(() => import("@/pages/requests"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 const SignPage = lazy(() => import("@/pages/sign"));
@@ -126,6 +129,10 @@ export default function App() {
       {isAuthenticated && <CommandPalette />}
       <Suspense fallback={<PageSkeleton />}>
         <Routes>
+          <Route
+            element={<PublicAppointmentPage />}
+            path="/appointment/:token"
+          />
           <Route element={<LoginPage />} path="/login" />
           <Route element={<SetupPage />} path="/setup" />
           <Route element={<ResetPasswordPage />} path="/reset-password" />
@@ -150,6 +157,22 @@ export default function App() {
               path="/jobs"
             />
             <Route element={<RequirePermission perm={{ jobs: ["view"] }} />}>
+              <Route
+                element={
+                  <DashboardLayout>
+                    <PhoneCompanionPage />
+                  </DashboardLayout>
+                }
+                path="/phone"
+              />
+              <Route
+                element={
+                  <DashboardLayout>
+                    <AppointmentsPage />
+                  </DashboardLayout>
+                }
+                path="/appointments"
+              />
               <Route
                 element={
                   <DashboardLayout>

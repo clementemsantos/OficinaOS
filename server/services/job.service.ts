@@ -228,6 +228,7 @@ export async function list(prisma: PrismaClient, query: JobListQueryInput) {
   const listOmit = {
     intakeSignatureDataUrl: true,
     deviceUnlockCode: true,
+    deviceUnlockPattern: true,
     accessCode: true,
     intakeChecklist: true,
     qcChecklist: true,
@@ -494,6 +495,7 @@ export async function create(
   // signer IP/user-agent), in-person signing snapshots the ficha being
   // submitted. Either way the hash on the job proves the document.
   const signatureData = inPersonSignatureData(input);
+  const deviceUnlockPattern = input.deviceUnlockPattern ?? null;
 
   const job = await prisma.$transaction(async (tx) => {
     // Throws SIGNATURE_STALE when the ficha drifted since the link was
@@ -507,6 +509,8 @@ export async function create(
         color: input.color ?? null,
         conditionNotes: input.conditionNotes ?? null,
         deviceUnlockCode: input.deviceUnlockCode ?? null,
+        deviceUnlockPattern,
+        equipmentReceived: input.equipmentReceived,
         intakeChecklist: input.intakeChecklist ?? undefined,
         ...(remoteData ?? signatureData),
         createdBy: { connect: { id: userId } },
@@ -688,6 +692,7 @@ function buildJobUpdateData(
 ): Prisma.JobUpdateInput {
   const {
     depositAmount,
+    expectedUpdatedAt: _expectedUpdatedAt,
     estimatedDate,
     imei,
     intakeChecklist,
@@ -767,40 +772,63 @@ export async function update(
 
   const { technicianId } = input;
 
-  const updated = await jobUpdate(prisma, id, data, JOB_INCLUDE);
+  return await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<
+      { status: string; updatedAt: Date }[]
+    >`SELECT "status", "updatedAt" FROM jobs WHERE id=${id} FOR UPDATE`;
+    if (!locked[0]) {
+      throw new AppError("JOB_NOT_FOUND");
+    }
+    if (assertJobMutable(locked[0])) {
+      throw new AppError("JOB_IN_TERMINAL_STATUS");
+    }
+    if (
+      input.expectedUpdatedAt &&
+      locked[0].updatedAt.getTime() !==
+        new Date(input.expectedUpdatedAt).getTime()
+    ) {
+      throw new AppError("CONFLICT");
+    }
+    const updated = await jobUpdate(tx, id, data, JOB_INCLUDE);
 
-  if (
-    technicianId !== undefined &&
-    technicianId !== (job.technicianId ?? undefined)
-  ) {
-    await createAuditLog(prisma, {
-      action: AuditAction.TECHNICIAN_ASSIGNED,
-      fromValue: job.technicianId ?? undefined,
-      jobId: id,
-      toValue: technicianId ?? "unassigned",
-      userId,
-    });
-  }
+    if (
+      technicianId !== undefined &&
+      technicianId !== (job.technicianId ?? undefined)
+    ) {
+      await createAuditLog(tx, {
+        action: AuditAction.TECHNICIAN_ASSIGNED,
+        fromValue: job.technicianId ?? undefined,
+        jobId: id,
+        toValue: technicianId ?? "unassigned",
+        userId,
+      });
+    }
 
-  const costFieldsChanged =
-    "estimatedCost" in input || "depositAmount" in input;
-  if (costFieldsChanged) {
-    await createAuditLog(prisma, {
-      action: AuditAction.COST_UPDATED,
-      jobId: id,
-      note: "Cost fields updated",
-      userId,
-    });
-  } else if (hasNonSpecialFieldChanges(input) || technicianId !== undefined) {
-    await createAuditLog(prisma, {
-      action: AuditAction.JOB_UPDATED,
-      jobId: id,
-      note: "Job fields updated",
-      userId,
-    });
-  }
+    const costFieldsChanged =
+      "estimatedCost" in input || "depositAmount" in input;
+    if (costFieldsChanged) {
+      await createAuditLog(tx, {
+        action: AuditAction.COST_UPDATED,
+        jobId: id,
+        note: "Cost fields updated",
+        userId,
+      });
+    } else if (hasNonSpecialFieldChanges(input) || technicianId !== undefined) {
+      await createAuditLog(tx, {
+        action: AuditAction.JOB_UPDATED,
+        jobId: id,
+        note: "Job fields updated",
+        metadata: {
+          changedFields: Object.keys(input).filter(
+            (field) => field !== "expectedUpdatedAt"
+          ),
+        },
+        userId,
+      });
+    }
 
-  return { ...updated, finalCost: computeFinalCost(updated) };
+    return { ...updated, finalCost: computeFinalCost(updated) };
+  });
 }
 
 function canFrontDeskCancel(
@@ -881,6 +909,9 @@ async function applyTransition(
         !args.deliveryProof
       ) {
         throw new AppError("DELIVERY_PROOF_REQUIRED");
+      }
+      if (args.fromStatus === "DONE" && args.newStatus === "IN_REPAIR") {
+        await tx.pickupChallenge.deleteMany({ where: { jobId: id } });
       }
       if (args.deliveryProof) {
         if (args.newStatus !== "DELIVERED") {
@@ -1019,6 +1050,14 @@ export async function transitionStatus(
     };
   }
 
+  if (
+    job.status === "DONE" &&
+    newStatus === "IN_REPAIR" &&
+    (options?.reason?.trim().length ?? 0) < 5
+  ) {
+    throw new AppError("VALIDATION_ERROR");
+  }
+
   const { updateData, techAssigned } = buildTransitionUpdateData(
     job,
     newStatus,
@@ -1026,6 +1065,9 @@ export async function transitionStatus(
     options
   );
 
+  if (job.status === "DONE" && newStatus === "IN_REPAIR") {
+    updateData.qcChecklist = Prisma.JsonNull;
+  }
   const applied = await applyTransition(prisma, id, {
     deliveryProof: options?.deliveryProof,
     deliveryRole: options?.requestingRole,

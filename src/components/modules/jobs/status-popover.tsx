@@ -54,7 +54,9 @@ export default function StatusPopover({
   const [focusedIndex, setFocusedIndex] = useState(0);
   const [delivering, setDelivering] = useState(false);
 
-  const availableStatuses = JOB_STATUS_FLOW[job.status] ?? [];
+  const availableStatuses = (JOB_STATUS_FLOW[job.status] ?? []).filter(
+    (status) => !(job.status === "DONE" && status === "IN_REPAIR")
+  );
   const balanceDue = balanceDueProp ?? job.balanceDue ?? 0;
   // DONE needs labor hours + a fully answered QC checklist (server requires
   // both) — too much for a 224px popover, so it opens as a proper dialog.
@@ -92,7 +94,9 @@ export default function StatusPopover({
 
   const notifySuccess = useCallback(
     (previousStatus: JobStatusType, target: JobStatusType) => {
-      const canUndo = (JOB_STATUS_FLOW[target] ?? []).includes(previousStatus);
+      const canUndo =
+        target !== "DONE" &&
+        (JOB_STATUS_FLOW[target] ?? []).includes(previousStatus);
       toast(t("job_status_success"), {
         action: canUndo
           ? { label: t("undo"), onClick: () => undoTransition(previousStatus) }

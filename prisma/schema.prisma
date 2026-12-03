@@ -269,6 +269,7 @@ model Account {
 // ─────────────────────────────────────────────
 
 model Customer {
+  appointments Appointment[]
   crmNotes String @default("") @db.Text
   crmTags String[] @default([])
   nextFollowUpAt DateTime? @db.Timestamptz
@@ -455,6 +456,7 @@ model SalePayment {
 // ─────────────────────────────────────────────
 
 model Job {
+  appointments Appointment[]
   pickupChallenge PickupChallenge?
   deliveryReceipt JobDelivery?
   purchaseOrders PurchaseOrder[]
@@ -483,6 +485,8 @@ model Job {
   reportedProblem        String    @db.Text
   conditionNotes         String?   @db.Text
   // Unlock PIN/pattern collected at intake so the technician can test the device.
+  deviceUnlockPattern    String? @db.VarChar(9)
+  equipmentReceived      Boolean?
   deviceUnlockCode       String?
   // Accessories handed in with the device (charger, case, SIM, box...).
   accessories            String[]  @default([])
@@ -2073,4 +2077,27 @@ model JobDelivery {
   createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now()) @db.Timestamptz
   @@map("job_deliveries")
+}
+
+model Appointment {
+  id String @id @default(cuid())
+  title String @db.VarChar(200)
+  publicDescription String @default("") @db.Text
+  internalNotes String @default("") @db.Text
+  startsAt DateTime @db.Timestamptz
+  endsAt DateTime @db.Timestamptz
+  isPublic Boolean @default(false)
+  shareToken String @unique @db.VarChar(64)
+  cancelledAt DateTime? @db.Timestamptz
+  customerId String?
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  jobId String?
+  job Job? @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  createdById String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  @@index([startsAt, endsAt])
+  @@index([customerId])
+  @@index([jobId])
+  @@map("appointments")
 }

@@ -54,3 +54,10 @@ demo-snapshot.json
 
 # Local QA evidence from audits (screenshots, traces) — not shipped
 /audit/
+
+# Android companion local SDK/build output and signing material
+/mobile/companion/.gradle/
+/mobile/companion/local.properties
+/mobile/companion/**/build/
+/mobile/companion/*.jks
+/mobile/companion/*.keystore

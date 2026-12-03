@@ -72,6 +72,8 @@ interface JobsState {
     reportedProblem: string;
     conditionNotes?: string;
     deviceUnlockCode?: string;
+    deviceUnlockPattern?: string;
+    equipmentReceived: boolean;
     accessories?: string[];
     intakeChecklist?: Record<string, "ok" | "fail" | null>;
     intakeSignatureDataUrl?: string;

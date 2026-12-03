@@ -312,6 +312,18 @@ describe("route classification — every /api route is decided", () => {
   // dropped on purpose — a new route inside an existing prefix used to
   // slip through unreviewed; now it fails until a human classifies it.
   const ALLOWED = new Set([
+    "GET /api/appointments",
+    "HEAD /api/appointments",
+    "POST /api/appointments",
+    "GET /api/appointments/",
+    "HEAD /api/appointments/",
+    "POST /api/appointments/",
+    "PATCH /api/appointments/:id",
+    "DELETE /api/appointments/:id",
+    "GET /api/public/appointments/:token",
+    "HEAD /api/public/appointments/:token",
+    "GET /api/phone-companion/lookup",
+    "HEAD /api/phone-companion/lookup",
     "GET /api/operations/stalled",
     "HEAD /api/operations/stalled",
     "GET /api/customers/crm/followups",

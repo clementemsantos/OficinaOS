@@ -4,7 +4,7 @@
 // signature lands and when the job is submitted — any drift invalidates the
 // link instead of silently signing a different document.
 
-export const INTAKE_DOCUMENT_VERSION = 2;
+export const INTAKE_DOCUMENT_VERSION = 3;
 
 export interface IntakeRepairLine {
   name: string;
@@ -23,6 +23,7 @@ export interface IntakeDocument {
   deviceBrand: string;
   deviceCategory: string | null;
   deviceModel: string;
+  equipmentReceived: boolean | null;
   estimatedCost: number | null;
   estimatedDelivery: string | null;
   imei: string | null;
@@ -53,6 +54,8 @@ export interface IntakeDocumentSource {
   deviceCategory?: string | null;
   deviceModel: string;
   deviceUnlockCode?: string | null;
+  deviceUnlockPattern?: string | null;
+  equipmentReceived?: boolean | null;
   estimatedCost?: number | null;
   // Raw "YYYY-MM-DDTHH:mm" string — never a Date, so the canonical form does
   // not depend on either side's timezone.
@@ -96,7 +99,11 @@ export function buildIntakeDocument(
     deviceCategory: input.deviceCategory ?? null,
     color: emptyToNull(input.color),
     imei: emptyToNull(input.imei),
-    unlockCodeProvided: emptyToNull(input.deviceUnlockCode) !== null,
+    unlockCodeProvided: Boolean(
+      emptyToNull(input.deviceUnlockCode) ||
+        emptyToNull(input.deviceUnlockPattern)
+    ),
+    equipmentReceived: input.equipmentReceived ?? null,
     problem: input.reportedProblem.trim(),
     conditionNotes: emptyToNull(input.conditionNotes),
     accessories: [...(input.accessories ?? [])].sort(),
@@ -138,6 +145,7 @@ export function canonicalize(value: unknown): string {
 export function publicDocumentView(doc: IntakeDocument) {
   return {
     accessories: doc.accessories,
+    equipmentReceived: doc.equipmentReceived ?? null,
     customerName: doc.customerName,
     deposit: doc.deposit,
     device: [doc.deviceBrand, doc.deviceModel, doc.color]

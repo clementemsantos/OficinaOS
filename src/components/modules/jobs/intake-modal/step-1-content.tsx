@@ -13,6 +13,8 @@ import { useClickOutside } from "@/hooks/use-click-outside";
 import type { CustomerSearchResult } from "@/hooks/use-customer-search";
 import type { ModelSearchResult } from "@/hooks/use-model-search";
 import type { CaptureSource } from "@/hooks/use-native-camera";
+import { EquipmentCustody } from "../equipment-custody";
+import { UnlockPattern } from "../unlock-pattern";
 import BrandSearchDropdown from "./brand-search-dropdown";
 import CustomerSearchDropdown from "./customer-search-dropdown";
 import ModelSearchDropdown from "./model-search-dropdown";
@@ -734,6 +736,24 @@ export default function Step1Content(props: Step1Props) {
               update={update}
             />
             <div className="sm:col-span-2">
+              <EquipmentCustody
+                onChange={(value) => update("equipmentReceived", value)}
+                value={form.equipmentReceived}
+              />
+              {errors.equipmentReceived && (
+                <p className={errorCls} role="alert">
+                  {errors.equipmentReceived}
+                </p>
+              )}
+              <UnlockPattern
+                onChange={(value) => update("deviceUnlockPattern", value)}
+                value={form.deviceUnlockPattern}
+              />
+              {errors.deviceUnlockPattern && (
+                <p className={errorCls} role="alert">
+                  {errors.deviceUnlockPattern}
+                </p>
+              )}
               <label className={labelCls} htmlFor="device-unlock">
                 {t("intake.unlock_code")}
               </label>

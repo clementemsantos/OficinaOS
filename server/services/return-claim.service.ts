@@ -285,7 +285,8 @@ export async function triage(
 export async function spawnRework(
   prisma: DbClient,
   claimId: string,
-  technicianId: string
+  technicianId: string,
+  equipmentReceived: boolean
 ): Promise<ServiceResult<{ claimId: string; reworkJobId: string }>> {
   return (await prisma.$transaction(async (tx) => {
     const claim = await tx.returnClaim.findUnique({
@@ -322,6 +323,7 @@ export async function spawnRework(
     const reworkJobResult = await createJob(
       tx as unknown as PrismaClient,
       {
+        equipmentReceived,
         customerId: claim.originalJob.customerId,
         customerName: claim.originalJob.customer.name,
         customerPhone: claim.originalJob.customer.phone,

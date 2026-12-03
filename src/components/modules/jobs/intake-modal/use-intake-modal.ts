@@ -111,6 +111,12 @@ export function useIntakeModal({
     } else if (!isValidPhone(form.customerPhone)) {
       newErrors.customerPhone = t("validations.invalid_phone");
     }
+    if (form.equipmentReceived === null) {
+      newErrors.equipmentReceived = t("repair_record.custody_required");
+    }
+    if (form.deviceUnlockPattern && form.deviceUnlockPattern.length < 4) {
+      newErrors.deviceUnlockPattern = t("repair_record.pattern_invalid");
+    }
     if (!form.model.trim()) {
       newErrors.model = t("intake.error_required");
     }
@@ -126,6 +132,12 @@ export function useIntakeModal({
 
   const validateStep2 = useCallback((): boolean => {
     const newErrors: Partial<Record<keyof IntakeFormData, string>> = {};
+    if (form.equipmentReceived === null) {
+      newErrors.equipmentReceived = t("repair_record.custody_required");
+    }
+    if (form.deviceUnlockPattern && form.deviceUnlockPattern.length < 4) {
+      newErrors.deviceUnlockPattern = t("repair_record.pattern_invalid");
+    }
     if (!form.reportedProblem.trim()) {
       newErrors.reportedProblem = t("intake.error_required");
     }

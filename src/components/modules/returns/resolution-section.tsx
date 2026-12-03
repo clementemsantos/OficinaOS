@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
+import { EquipmentCustody } from "@/components/modules/jobs/equipment-custody";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCan } from "@/hooks/use-can";
@@ -24,6 +25,9 @@ export default function ResolutionSection({ claim }: Props) {
   const [partialCharge, setPartialCharge] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
   const [path, setPath] = useState<"rework" | "refund">("rework");
+  const [equipmentReceived, setEquipmentReceived] = useState<boolean | null>(
+    null
+  );
   const [isSpawning, setSpawning] = useState(false);
   const [isResolving, setResolving] = useState(false);
 
@@ -54,9 +58,12 @@ export default function ResolutionSection({ claim }: Props) {
   const faultMissing = !claim.faultCategory;
 
   const handleSpawnRework = async () => {
+    if (equipmentReceived === null) {
+      return;
+    }
     setSpawning(true);
     try {
-      const r = await spawnReworkApi(claim.id);
+      const r = await spawnReworkApi(claim.id, equipmentReceived);
       toast.success(t("returns_toast_rework_spawned"));
       navigate(`/jobs/${r.reworkJobId}`);
     } finally {
@@ -109,8 +116,19 @@ export default function ResolutionSection({ claim }: Props) {
       {path === "rework" && (
         <div className="space-y-3">
           {!claim.reworkJob && (
+            <EquipmentCustody
+              onChange={setEquipmentReceived}
+              value={equipmentReceived}
+            />
+          )}
+          {!claim.reworkJob && (
             <Button
-              disabled={!canRework || faultMissing || isSpawning}
+              disabled={
+                !canRework ||
+                faultMissing ||
+                isSpawning ||
+                equipmentReceived === null
+              }
               loading={isSpawning}
               onClick={handleSpawnRework}
               size="sm"

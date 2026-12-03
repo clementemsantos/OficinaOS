@@ -37,10 +37,12 @@ export async function triageClaim(
 }
 
 export async function spawnRework(
-  id: string
+  id: string,
+  equipmentReceived: boolean
 ): Promise<{ claimId: string; reworkJobId: string }> {
   const res = await api.post<{ claimId: string; reworkJobId: string }>(
-    `/return-claims/${id}/spawn-rework`
+    `/return-claims/${id}/spawn-rework`,
+    { equipmentReceived }
   );
   return res.data;
 }

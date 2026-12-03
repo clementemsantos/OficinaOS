@@ -9,6 +9,7 @@ import { serialField } from "@shared/utils/imei";
 import { z } from "zod";
 import { opaqueIdSchema } from "./id.schema";
 import { phoneSchema } from "./phone.schema";
+import { unlockPatternSchema } from "./unlock-pattern";
 
 const repairCategoryValues = Object.values(RepairCategory) as [
   string,
@@ -50,6 +51,8 @@ export const createJobSchema = z.object({
     .min(1, { error: "validations.describe_problem" })
     .max(2000),
   conditionNotes: z.string().max(2000).optional(),
+  equipmentReceived: z.boolean({ error: "repair_record.custody_required" }),
+  deviceUnlockPattern: unlockPatternSchema.optional(),
   deviceUnlockCode: z.string().max(64).optional(),
   accessories: z.array(z.string().max(40)).max(12).optional(),
   intakeChecklist: z
@@ -99,6 +102,7 @@ export const createJobSchema = z.object({
 export type CreateJobInput = z.infer<typeof createJobSchema>;
 
 export const updateJobSchema = z.object({
+  expectedUpdatedAt: z.iso.datetime().optional(),
   reportedProblem: z.string().min(1).max(2000).optional(),
   conditionNotes: z.string().max(2000).optional(),
   estimatedCost: z.number().min(0).max(99_999_999.99).nullable().optional(),
@@ -110,6 +114,8 @@ export const updateJobSchema = z.object({
   isUrgent: z.boolean().optional(),
   color: z.string().max(40).optional(),
   imei: serialField,
+  equipmentReceived: z.boolean().optional(),
+  deviceUnlockPattern: unlockPatternSchema.nullable().optional(),
   deviceUnlockCode: z.string().max(64).nullable().optional(),
   accessories: z.array(z.string().max(40)).max(12).optional(),
   intakeChecklist: z

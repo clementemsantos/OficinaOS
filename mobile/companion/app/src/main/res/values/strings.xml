@@ -1,0 +1,9 @@
+<resources>
+    <string name="ui_0">OficinaOS — Telefone da loja\n\nIndique o endereço do OficinaOS (HTTPS, rede local ou Tailscale). Entre com a sua conta normal.\n</string>
+    <string name="ui_1">http://100.88.163.82:4002</string>
+    <string name="ui_2">Abrir OficinaOS</string>
+    <string name="ui_3">Ativar identificação de chamadas</string>
+    <string name="ui_4">\nCom a app aberta, a chamada apresenta a consulta do cliente. Em segundo plano, toque na notificação para abrir a ficha. A app nunca bloqueia chamadas.\n\nA permissão de contactos permite ao Android identificar também chamadas de números já guardados; os contactos não são enviados para o servidor.\n\nSMS: instale o SMS Gateway for Android no telemóvel e configure a ligação em OficinaOS → Definições → SMS (módulo SMS ativo). Os SMS saem pelo SIM da loja, segundo o seu tarifário.</string>
+    <string name="ui_5">Instalação do SMS Gateway</string>
+    <string name="ui_6">Ligação / permissões</string>
+</resources>
