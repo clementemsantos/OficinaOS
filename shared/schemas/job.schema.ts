@@ -175,6 +175,8 @@ export const transitionStatusSchema = z
   });
 
 export const addJobPartSchema = z.object({
+  warrantyDays: z.number().int().min(0).max(36_500).nullable().optional(),
+  warrantyCoverage: z.string().trim().max(1000).nullable().optional(),
   supplierId: z.string().min(1).nullable().optional(),
   customCategoryId: z.string().min(1).nullable().optional(),
   partId: z.string().optional(),

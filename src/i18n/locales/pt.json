@@ -625,7 +625,8 @@
     "demo_disabled": "Indisponível na demo",
     "setup_already_done": "A oficina já foi configurada. Inicie sessão.",
     "setup_not_local": "Por segurança, a primeira configuração só pode ser feita no computador onde o OficinaOS está instalado.",
-    "demo_quota_exceeded": "Armazenamento de uploads cheio na demo — repõe de hora a hora"
+    "demo_quota_exceeded": "Armazenamento de uploads cheio na demo — repõe de hora a hora",
+    "delivery_proof_required": "Existe um código de levantamento. Utilize a entrega com comprovativo digital."
   },
   "failed_to_create_part": "Falha ao criar peça",
   "failed_to_delete_part": "Falha ao eliminar peça",
@@ -1459,7 +1460,8 @@
     "cashSignatureAlt": "Assinatura depalavra-passeda do responsável",
     "cashTotalCollected": "Total cobrado",
     "cashTransferTotal": "Cartão e transferência",
-    "cashUser": "Utilizador"
+    "cashUser": "Utilizador",
+    "cashLocationOrder": "numa encomenda"
   },
   "repair_modal": {
     "title": "Adicionar novo serviço",
@@ -2972,5 +2974,55 @@
   "reset_password_done_desc": "Palavra-passe temporária para {{name}} — copie-a agora, não será mostrada novamente.",
   "reset_password_temporary": "Palavra-passe temporária",
   "reset_password_must_change_hint": "O utilizador deverá alterar esta password no primeiro login.",
-  "errors.email_not_configured": "Esta loja não tem a entrega de email configurada – utilize a recuperação local ou pergunte a um administrador"
+  "errors.email_not_configured": "Esta loja não tem a entrega de email configurada – utilize a recuperação local ou pergunte a um administrador",
+  "delivery": {
+    "title": "Entrega com comprovativo digital",
+    "prepare": "Preparar entrega assinada",
+    "view": "Consultar comprovativo de entrega",
+    "failed": "Não foi possível concluir. Confirme o código e volte a carregar o documento se as linhas tiverem mudado.",
+    "optional_hint": "Este fluxo recolhe um comprovativo adicional. Registe os pagamentos antes de assinar. As entregas antigas não são alteradas.",
+    "item": "Peça / serviço",
+    "quantity": "Quantidade",
+    "days": "Dias de garantia",
+    "coverage": "Cobertura / condições da peça",
+    "total": "Total dos serviços e peças",
+    "balance": "Saldo por liquidar",
+    "issue": "Gerar código/QR para o cliente",
+    "share_hint": "Partilhe este código com o cliente antes do levantamento. Expira em 7 dias; gerar outro invalida o anterior. Este botão não envia mensagens.",
+    "qr": "QR de levantamento",
+    "recipient": "Nome de quem recebe o equipamento",
+    "manual": "Levantamento sem código (exceção do administrador)",
+    "reason": "Motivo da validação manual (mínimo 10 caracteres)",
+    "code": "Código/QR apresentado pelo cliente",
+    "signature": "Assinatura de quem recebe",
+    "ack": "Confirmo a entrega com saldo por liquidar; não registar como pago",
+    "confirm": "Assinar e confirmar entrega",
+    "part_days": "Garantia desta peça (dias)",
+    "days_hint": "Vazio: usar o prazo configurado na loja ao preparar a entrega. O prazo e as condições ficam fixados no comprovativo assinado.",
+    "equipment_history": "Histórico deste equipamento",
+    "history_hint": "Correspondência exata do identificador e do cliente. Abra a reparação para consultar os detalhes. Identificadores reutilizados devem ser conferidos pela equipa.",
+    "job": "Reparação",
+    "date": "Entrada",
+    "fault": "Avaria reportada",
+    "work": "Trabalho / peças"
+  },
+  "crm": {
+    "title": "Contexto comercial do cliente",
+    "open": "Consultar / editar CRM",
+    "notes": "Notas da equipa",
+    "tags": "Etiquetas de cliente",
+    "tags_hint": "Separe por vírgulas. Máximo de 30 etiquetas, com 40 caracteres cada.",
+    "next": "Próximo contacto",
+    "follow_hint": "Definir ou alterar a data cria/atualiza uma tarefa associada ao cliente. Não envia mensagens.",
+    "saved": "CRM guardado.",
+    "followups": "Seguimentos e alertas da operação",
+    "stalled": "Reparações sem progresso",
+    "contacts": "Contactos agendados",
+    "stalled_hint": "Reparações sem alteração ou atividade registada há mais dias do que o limite escolhido. Inclui equipamentos concluídos por levantar.",
+    "contacts_hint": "Contactos vencidos ou agendados até ao número de dias escolhido. As tarefas associadas aparecem na área Tarefas.",
+    "days": "Dias",
+    "record": "Registo",
+    "customer": "Cliente / etiquetas",
+    "date": "Última atividade / próximo contacto"
+  }
 }

@@ -14,6 +14,7 @@ import type { RoleType } from "@shared/constants/roles";
 import { Role } from "@shared/constants/roles";
 import { AppError } from "@shared/errors/app-error.js";
 import { buildIntakeDocument } from "@shared/intake-document.js";
+import type { DeliveryInput } from "@shared/schemas/delivery";
 import type {
   CreateJobInput,
   IntakeRepairItem,
@@ -56,6 +57,7 @@ import { assertJobMutable } from "../utils/job-mutations.js";
 import { logger } from "../utils/logger.js";
 import { toPublicShop } from "../utils/public-shop.js";
 import { createAuditLog } from "./audit.service.js";
+import { recordDelivery } from "./delivery.service";
 import { notify } from "./notification-dispatch.js";
 import {
   computeJobBalance,
@@ -844,6 +846,8 @@ async function validateCancellation(
 }
 
 interface TransitionArgs {
+  deliveryProof?: DeliveryInput;
+  deliveryRole?: string;
   fromStatus: string;
   newStatus: JobStatusType;
   reason?: string;
@@ -865,12 +869,31 @@ async function applyTransition(
       await tx.$queryRaw`SELECT "id" FROM "jobs" WHERE "id" = ${id} FOR UPDATE`;
       const fresh = await tx.job.findUnique({
         where: { id },
-        select: { status: true },
+        select: { status: true, pickupChallenge: { select: { id: true } } },
       });
       if (!fresh || fresh.status !== args.fromStatus) {
         throw new AppError("CONFLICT_STATUS_TRANSITION");
       }
 
+      if (
+        args.newStatus === "DELIVERED" &&
+        fresh.pickupChallenge &&
+        !args.deliveryProof
+      ) {
+        throw new AppError("DELIVERY_PROOF_REQUIRED");
+      }
+      if (args.deliveryProof) {
+        if (args.newStatus !== "DELIVERED") {
+          throw new AppError("VALIDATION_ERROR");
+        }
+        await recordDelivery(
+          tx,
+          id,
+          args.userId,
+          args.deliveryRole ?? "",
+          args.deliveryProof
+        );
+      }
       const updatedJob = await jobUpdate(tx, id, args.updateData, JOB_INCLUDE);
 
       await createAuditLog(tx, {
@@ -958,6 +981,7 @@ export async function transitionStatus(
   userId: string,
   notifyCtx: NotifyContext,
   options?: {
+    deliveryProof?: DeliveryInput;
     reason?: string;
     requestingRole: RoleType;
     actualLaborHours?: number;
@@ -1003,6 +1027,8 @@ export async function transitionStatus(
   );
 
   const applied = await applyTransition(prisma, id, {
+    deliveryProof: options?.deliveryProof,
+    deliveryRole: options?.requestingRole,
     fromStatus: job.status,
     newStatus,
     reason: options?.reason,
@@ -1037,7 +1063,7 @@ export async function transitionStatus(
 
   // One-click paid-on-delivery: record the outstanding balance now that
   // the job reached DELIVERED. Best-effort — never blocks the transition.
-  if (newStatus === JobStatus.DELIVERED) {
+  if (newStatus === JobStatus.DELIVERED && !options?.deliveryProof) {
     try {
       await settlePaymentOnDelivery(prisma, id, userId);
     } catch {
@@ -1067,6 +1093,7 @@ const LOOKUP_INCLUDE_QUOTES = {
 } as const;
 
 const LOOKUP_INCLUDE_PUBLIC = {
+  deliveryReceipt: { select: { document: true, createdAt: true } },
   customer: { select: { name: true, phone: true } },
   device: { select: { model: true, brand: { select: { name: true } } } },
   repairs: {
@@ -1094,6 +1121,7 @@ const LOOKUP_INCLUDE_PUBLIC = {
 } as const;
 
 const LOOKUP_INCLUDE_AUTH = {
+  deliveryReceipt: { select: { document: true, createdAt: true } },
   customer: { select: { name: true } },
   device: { select: { model: true, brand: { select: { name: true } } } },
   repairs: {
@@ -1127,6 +1155,7 @@ async function buildJobLookupPayload(
   // keep it whole — pass maskCustomer: false there.
   options: { maskCustomer: boolean },
   job: {
+    deliveryReceipt?: { document: Prisma.JsonValue; createdAt: Date } | null;
     jobCode: string;
     status: string;
     reportedProblem: string;
@@ -1183,13 +1212,16 @@ async function buildJobLookupPayload(
     typeof v === "number" ? v : v.toNumber();
 
   const deliveredAt =
-    statusTransitions.find((t) => t.toValue === "DELIVERED")?.createdAt ?? null;
+    job.deliveryReceipt?.createdAt ??
+    statusTransitions.find((t) => t.toValue === "DELIVERED")?.createdAt ??
+    null;
   const defaultWarrantyDays = shopSettings?.defaultWarrantyDays ?? 30;
-  const warranty = {
+  let warranty = {
     deliveredAt,
     items: job.repairs.map((r) => {
       const days = r.repair?.warrantyDays ?? defaultWarrantyDays;
       return {
+        coverage: "",
         days,
         name: r.repairName,
         validUntil: deliveredAt
@@ -1198,6 +1230,25 @@ async function buildJobLookupPayload(
       };
     }),
   };
+
+  if (job.deliveryReceipt) {
+    const receipt = job.deliveryReceipt;
+    const frozen =
+      receipt.document as unknown as import("@shared/schemas/delivery").DeliveryDocument;
+    warranty = {
+      deliveredAt,
+      items: frozen.items
+        .filter((item) => item.quantity > 0)
+        .map((item) => ({
+          coverage: item.coverage,
+          name: item.name,
+          days: item.days,
+          validUntil: new Date(
+            receipt.createdAt.getTime() + item.days * 86_400_000
+          ),
+        })),
+    };
+  }
 
   const partsUsed = job.partsUsed ?? [];
   const payments = job.payments ?? [];

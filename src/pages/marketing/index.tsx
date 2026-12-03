@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { toast } from "sonner";
+import { BusinessFollowups } from "@/components/modules/dashboard/business-followups";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -76,6 +77,7 @@ export default function MarketingPage() {
   };
   return (
     <div className="space-y-6">
+      <BusinessFollowups />
       <h1 className="font-bold text-2xl">{t("marketing.title")}</h1>
       <p className="rounded-xl bg-primary/10 p-4">
         {t("marketing.manual_hint")}

@@ -9,6 +9,9 @@ vi.mock("@/lib/api", () => ({ default: mocks }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: mocks.t, i18n: { language: "en" } }),
 }));
+vi.mock("@/components/modules/dashboard/business-followups", () => ({
+  BusinessFollowups: () => null,
+}));
 function mount() {
   render(
     <MemoryRouter>

@@ -79,7 +79,12 @@ interface QuoteInfo {
 
 interface WarrantyInfo {
   deliveredAt: string | null;
-  items: { days: number; name: string; validUntil: string | null }[];
+  items: {
+    days: number;
+    name: string;
+    validUntil: string | null;
+    coverage?: string;
+  }[];
 }
 
 interface ReceiptInfo {
@@ -485,7 +490,10 @@ function WarrantyCard({ warranty }: { warranty: WarrantyInfo }) {
               className="flex items-center justify-between gap-3 text-sm"
               key={item.name}
             >
-              <span className="text-on-surface">{item.name}</span>
+              <span className="text-on-surface">
+                {item.name}
+                {item.coverage ? ` — ${item.coverage}` : ""}
+              </span>
               <span
                 className={`font-medium ${expired ? "text-error" : "text-on-surface-variant"}`}
               >

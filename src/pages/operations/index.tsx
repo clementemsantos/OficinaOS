@@ -2,6 +2,7 @@ import type { RestockForecastDTO } from "@shared/types/reports";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { BusinessFollowups } from "@/components/modules/dashboard/business-followups";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -130,6 +131,7 @@ export default function OperationsPage() {
   }[tab];
   return (
     <div className="space-y-6">
+      <BusinessFollowups />
       <h1 className="font-bold text-2xl">{t("operations.title")}</h1>
       <fieldset
         aria-label={t("operations.title")}

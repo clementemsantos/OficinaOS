@@ -1,6 +1,7 @@
 import { Prisma } from "@generated/client";
 import { retentionQuery, warrantyQuery } from "@shared/schemas/operations";
 import type { FastifyPluginAsync } from "fastify";
+import { z } from "zod";
 import { requirePermission } from "../middlewares/rbac.js";
 import { parseInput } from "../utils/parse-input.js";
 
@@ -14,6 +15,36 @@ function page<T extends { id: string }>(rows: T[]) {
 export const operationsRoutes: FastifyPluginAsync = (app) => {
   // This surface combines shop-wide customers, purchasing and costs.
   app.addHook("preHandler", requirePermission({ settings: ["edit"] }));
+
+  app.get("/stalled", async (req) => {
+    const { days, q, cursor } = parseInput(
+      z.object({
+        days: z.coerce.number().int().min(1).max(3650).default(7),
+        q: z.string().trim().max(100).default(""),
+        cursor: z.string().max(100).optional(),
+      }),
+      req.query
+    );
+    const cutoff = new Date(Date.now() - days * 86_400_000);
+    const rows = await app.prisma.$queryRaw<
+      {
+        id: string;
+        jobCode: string;
+        customer: string;
+        lastActivity: Date;
+        status: string;
+      }[]
+    >(Prisma.sql`
+      WITH activity AS (SELECT "jobId", MAX("createdAt") AS changed FROM audit_logs WHERE "jobId" IS NOT NULL GROUP BY "jobId")
+      SELECT j.id,j."jobCode",c.name AS customer,GREATEST(j."updatedAt",COALESCE(a.changed,j."createdAt")) AS "lastActivity",j.status
+      FROM jobs j JOIN customers c ON c.id=j."customerId" LEFT JOIN activity a ON a."jobId"=j.id
+      WHERE j.status NOT IN ('DELIVERED','RETURNED','CANCELLED') AND GREATEST(j."updatedAt",COALESCE(a.changed,j."createdAt")) < ${cutoff}
+      AND position(lower(${q}) in lower(j."jobCode" || ' ' || c.name)) > 0
+      ${cursor ? Prisma.sql`AND j.id > ${cursor}` : Prisma.empty}
+      ORDER BY j.id LIMIT 51
+    `);
+    return { ...page(rows), cutoff };
+  });
 
   app.get("/retention", async (req) => {
     const { days, q, cursor } = parseInput(retentionQuery, req.query);
@@ -76,7 +107,14 @@ export const operationsRoutes: FastifyPluginAsync = (app) => {
           d.delivered + make_interval(days => COALESCE(r."warrantyDays", (SELECT "defaultWarrantyDays" FROM shop_settings LIMIT 1), 30)) AS "expiresAt"
         FROM job_repairs jr JOIN jobs j ON j.id = jr."jobId" JOIN customers c ON c.id = j."customerId"
         LEFT JOIN repair_catalog r ON r.id = jr."repairId" LEFT JOIN deliveries d ON d."jobId" = j.id
-        WHERE j.status = 'DELIVERED'
+        WHERE j.status = 'DELIVERED' AND NOT EXISTS (SELECT 1 FROM job_deliveries proof WHERE proof."jobId" = j.id)
+        UNION ALL
+        SELECT item.value->>'id' AS id, j.id AS "jobId", j."jobCode", c.id AS "customerId", c.name AS customer,
+          item.value->>'name' AS name, proof."createdAt" AS "deliveredAt",
+          proof."createdAt" + make_interval(days => (item.value->>'days')::int) AS "expiresAt"
+        FROM job_deliveries proof JOIN jobs j ON j.id=proof."jobId" JOIN customers c ON c.id=j."customerId"
+        CROSS JOIN LATERAL jsonb_array_elements(proof.document->'items') item(value)
+        WHERE (item.value->>'quantity')::int > 0
       ) SELECT * FROM warranties WHERE position(lower(${q}) in lower("jobCode" || ' ' || customer || ' ' || name)) > 0
       ${cursor ? Prisma.sql`AND id > ${cursor}` : Prisma.empty}
       ${state === "UNKNOWN" ? Prisma.sql`AND "expiresAt" IS NULL` : Prisma.empty}

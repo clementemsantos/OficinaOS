@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useCan } from "@/hooks/use-can";
 import api, { getErrorMessage } from "@/lib/api";
+import { PartWarrantyFields } from "./part-warranty-fields";
 export function JobLineEditor({
   jobId,
   line,
@@ -28,6 +29,10 @@ export function JobLineEditor({
   const isPart = kind === "PART";
   const part = line as JobPart;
   const repair = line as JobRepair;
+  const [warrantyDays, setWarrantyDays] = useState(
+    String(part.warrantyDays ?? "")
+  );
+  const [coverage, setCoverage] = useState(part.warrantyCoverage ?? "");
   const [name, setName] = useState(isPart ? part.partName : repair.repairName);
   const [price, setPrice] = useState(
     String(isPart ? part.unitPrice : repair.price)
@@ -46,6 +51,8 @@ export function JobLineEditor({
       const data = isPart
         ? {
             partName: name,
+            warrantyDays: warrantyDays === "" ? null : Number(warrantyDays),
+            warrantyCoverage: coverage || null,
             category,
             quantity: Number(quantity),
             supplierId: supplierId || null,
@@ -110,6 +117,12 @@ export function JobLineEditor({
                 value={quantity}
               />
             </Field>
+            <PartWarrantyFields
+              coverage={coverage}
+              days={warrantyDays}
+              onCoverage={setCoverage}
+              onDays={setWarrantyDays}
+            />
             <SupplierPicker
               onChange={(id, value) => {
                 setSupplierId(id);

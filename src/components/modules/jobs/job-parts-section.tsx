@@ -47,6 +47,8 @@ export default function JobPartsSection({
                 quantity: partData.quantity,
                 supplier: partData.supplier ?? undefined,
                 unitPrice: Number(partData.unitPrice),
+                warrantyDays: partData.warrantyDays,
+                warrantyCoverage: partData.warrantyCoverage,
               })
                 .then(() => {
                   onChanged?.();
@@ -129,6 +131,11 @@ export default function JobPartsSection({
                 <p className="font-body font-medium text-on-surface text-sm">
                   {part.partName}
                 </p>
+                {part.warrantyDays != null && (
+                  <p className="text-on-surface-variant text-xs">
+                    {t("delivery.part_days")}: {part.warrantyDays}
+                  </p>
+                )}
                 <p className="font-label text-on-surface-variant text-xs">
                   {part.customCategory?.name ??
                     t(`part_category.${part.category}`)}

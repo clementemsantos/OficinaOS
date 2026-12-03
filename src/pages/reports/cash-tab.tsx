@@ -182,10 +182,13 @@ export default function CashTab() {
         <p className="text-on-surface-variant text-sm">
           {t("reports.cashLargestPayment", {
             amount: fmt(largestPayment.amount),
-            location:
-              largestPayment.location === "POS"
-                ? t("reports.cashLocationPos")
-                : t("reports.cashLocationJob"),
+            location: t(
+              {
+                POS: "reports.cashLocationPos",
+                JOB: "reports.cashLocationJob",
+                ORDER: "reports.cashLocationOrder",
+              }[largestPayment.location]
+            ),
             method: t(methodKey(largestPayment.method)),
             userName: largestPayment.userName,
           })}

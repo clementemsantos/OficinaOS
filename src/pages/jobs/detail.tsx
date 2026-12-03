@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Can } from "@/components/modules/can";
 import EditCustomerDialog from "@/components/modules/customers/edit-customer-dialog";
 import CostSummary from "@/components/modules/jobs/cost-summary";
+import DeliveryPanel from "@/components/modules/jobs/delivery-panel";
+import { EquipmentHistory } from "@/components/modules/jobs/equipment-history";
 import JobIntakeChips from "@/components/modules/jobs/job-intake-chips";
 import JobNotesSection from "@/components/modules/jobs/job-notes-section";
 import JobPartsSection from "@/components/modules/jobs/job-parts-section";
@@ -509,6 +511,17 @@ export default function JobDetailPage() {
 
       {/* ── Work breakdown: parts + repairs ── */}
       <div className="mt-8 rounded-2xl bg-surface-container p-6">
+        <EquipmentHistory
+          customerId={job.customerId}
+          key={`${job.customerId}-${job.imei}`}
+          serial={job.imei}
+        />
+        <DeliveryPanel
+          jobId={job.id}
+          key={job.id}
+          onChanged={() => fetchJob()}
+          status={job.status}
+        />
         <JobPartsSection job={job} onChanged={() => fetchJob()} />
         <div className="mt-3">
           <JobRepairsSection job={job} onChanged={() => fetchJob()} />

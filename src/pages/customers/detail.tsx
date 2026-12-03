@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { RecordCategory } from "@/components/modules/catalog/record-category";
+import { CustomerCrm } from "@/components/modules/customers/customer-crm";
 import { RecordWorkflow } from "@/components/modules/tasks/record-workflow";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BusinessHistory } from "@/pages/business/history";
@@ -99,6 +100,7 @@ export default function CustomerDetailPage() {
         initialId={currentCustomer.customCategoryId}
         scope="CUSTOMER"
       />
+      <CustomerCrm id={currentCustomer.id} key={currentCustomer.id} />
       <BusinessHistory entityId={currentCustomer.id} entityType="CUSTOMER" />
       <RecordWorkflow
         entityId={currentCustomer.id}

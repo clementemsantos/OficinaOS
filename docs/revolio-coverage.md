@@ -50,3 +50,16 @@ Fontes oficiais consultadas:
 6. Multiloja, marketplace e aplicações: projetos separados com isolamento e operação próprios; não ativar por copiar módulos visuais.
 
 Esta entrega não conclui todas as capacidades acima. O mapa mantém explícito o trabalho restante.
+
+## Atualização de cobertura — 03-12-2026
+
+| Capacidade | Estado desta entrega | Limites |
+| --- | --- | --- |
+| Assinatura de entrega e validação por código/QR | Implementada | Recolha presencial; partilha manual do código. Não substitui assinatura qualificada nem cobrança. |
+| Garantias por peça e condições da entrega | Implementada | Configuração por linha; documento fixado na entrega assinada. Entregas históricas mantêm o fluxo anterior. |
+| Histórico por equipamento | Parcial | Mesmo cliente e identificador exato; transferência de proprietário ainda não modelada. |
+| Reparações paradas | Implementada | Tabelas em Operação/Marketing; não envia automaticamente mensagens externas. |
+| CRM com notas, etiquetas e próximos contactos | Implementada | Próximo contacto gera tarefa. Pontos, cupões e campanhas automáticas completas continuam pendentes. |
+| Caixa integrada com pagamentos das encomendas | Implementada | Registos manuais; não comprova liquidação de um prestador. Fechos antigos não são reescritos. |
+
+Detalhes e instruções: `docs/misto-2026-12-03.md`. As linhas anteriores que descrevem estas capacidades como pendentes devem ser lidas com esta atualização; as restantes pendências mantêm-se.

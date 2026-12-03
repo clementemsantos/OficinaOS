@@ -625,7 +625,8 @@
     "demo_disabled": "Unavailable in demo",
     "setup_already_done": "This shop is already set up. Please sign in.",
     "setup_not_local": "For security, first-time setup can only be done on the computer where OficinaOS is installed.",
-    "demo_quota_exceeded": "Upload storage is full in demo — it resets every hour"
+    "demo_quota_exceeded": "Upload storage is full in demo — it resets every hour",
+    "delivery_proof_required": "A pickup code has been issued. Use the signed delivery flow."
   },
   "failed_to_create_part": "Failed to create part",
   "failed_to_delete_part": "Failed to delete part",
@@ -1459,7 +1460,8 @@
     "cashSignatureAlt": "Cashier's drawn signature",
     "cashTotalCollected": "Total collected",
     "cashTransferTotal": "Card & transfer",
-    "cashUser": "User"
+    "cashUser": "User",
+    "cashLocationOrder": "order"
   },
   "repair_modal": {
     "title": "Add New Service",
@@ -2972,5 +2974,55 @@
   "reset_password_done_desc": "Temporary password for {{name}} — copy it now, it won't be shown again.",
   "reset_password_temporary": "Temporary password",
   "reset_password_must_change_hint": "The user must change this password at first login.",
-  "errors.email_not_configured": "This shop has no email delivery configured — use local recovery or ask an administrator"
+  "errors.email_not_configured": "This shop has no email delivery configured — use local recovery or ask an administrator",
+  "delivery": {
+    "title": "Delivery with digital evidence",
+    "prepare": "Prepare signed delivery",
+    "view": "View delivery evidence",
+    "failed": "Unable to complete. Check the code and reload the document if its lines changed.",
+    "optional_hint": "This flow records additional evidence. Record payments before signing. Historical deliveries remain unchanged.",
+    "item": "Part / service",
+    "quantity": "Quantity",
+    "days": "Warranty days",
+    "coverage": "Part coverage / terms",
+    "total": "Service and parts total",
+    "balance": "Outstanding balance",
+    "issue": "Generate customer pickup code/QR",
+    "share_hint": "Share this code with the customer before collection. It expires in 7 days; generating another invalidates it. This button sends no messages.",
+    "qr": "Pickup QR",
+    "recipient": "Equipment recipient name",
+    "manual": "Collection without code (administrator exception)",
+    "reason": "Reason for manual validation (at least 10 characters)",
+    "code": "Code/QR presented by the customer",
+    "signature": "Recipient signature",
+    "ack": "Confirm delivery with an outstanding balance; do not mark as paid",
+    "confirm": "Sign and confirm delivery",
+    "part_days": "Warranty for this part (days)",
+    "days_hint": "Empty: use the shop's configured period when preparing delivery. The period and terms are frozen in the signed record.",
+    "equipment_history": "Equipment history",
+    "history_hint": "Exact identifier and customer match. Open a repair for details. Staff should check reused identifiers.",
+    "job": "Repair",
+    "date": "Intake",
+    "fault": "Reported fault",
+    "work": "Work / parts"
+  },
+  "crm": {
+    "title": "Customer commercial context",
+    "open": "View / edit CRM",
+    "notes": "Team notes",
+    "tags": "Customer tags",
+    "tags_hint": "Separate with commas. Up to 30 tags, 40 characters each.",
+    "next": "Next contact",
+    "follow_hint": "Setting or changing the date creates/updates a linked customer task. No messages are sent.",
+    "saved": "CRM saved.",
+    "followups": "Operational follow-ups and alerts",
+    "stalled": "Repairs without progress",
+    "contacts": "Scheduled contacts",
+    "stalled_hint": "Repairs without recorded updates or activity for longer than the selected period. Includes completed equipment awaiting collection.",
+    "contacts_hint": "Overdue contacts or those scheduled within the selected number of days. Linked tasks appear in Tasks.",
+    "days": "Days",
+    "record": "Record",
+    "customer": "Customer / tags",
+    "date": "Last activity / next contact"
+  }
 }

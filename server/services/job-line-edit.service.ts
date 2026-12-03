@@ -68,11 +68,15 @@ export async function editJobPart(
         operation: "PART_EDITED",
         lineId: id,
         before: {
+          warrantyDays: old.warrantyDays,
+          warrantyCoverage: old.warrantyCoverage,
           partName: old.partName,
           quantity: old.quantity,
           unitPrice: String(old.unitPrice),
         },
         after: {
+          warrantyDays: updated.warrantyDays,
+          warrantyCoverage: updated.warrantyCoverage,
           partName: updated.partName,
           quantity,
           unitPrice: String(updated.unitPrice),

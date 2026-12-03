@@ -346,8 +346,18 @@ describe("lookupByCode — warranty & receipt", () => {
     };
 
     expect(warranty.items).toEqual([
-      { days: 90, name: "Screen replacement", validUntil: expect.anything() },
-      { days: 30, name: "Cleaning", validUntil: expect.anything() },
+      {
+        coverage: "",
+        days: 90,
+        name: "Screen replacement",
+        validUntil: expect.anything(),
+      },
+      {
+        coverage: "",
+        days: 30,
+        name: "Cleaning",
+        validUntil: expect.anything(),
+      },
     ]);
   });
 

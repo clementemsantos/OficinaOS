@@ -3,6 +3,10 @@ import { cashReport } from "../cash-report.service.js";
 
 function makePrisma() {
   return {
+    orderPayment: {
+      findMany: vi.fn().mockResolvedValue([]),
+      groupBy: vi.fn().mockResolvedValue([]),
+    },
     payment: {
       findMany: vi.fn().mockResolvedValue([]),
       groupBy: vi.fn().mockResolvedValue([]),
@@ -163,5 +167,27 @@ describe("cashReport", () => {
     expect(result.largestPayment).toBeNull();
     expect(result.summary.totalCollected).toBe(0);
     expect(result.summary.userCount).toBe(0);
+  });
+});
+
+describe("order payments in the unified cash report", () => {
+  it("counts active order receipts by collector and excludes voided records in every query", async () => {
+    const prisma = makePrisma();
+    prisma.orderPayment.groupBy.mockResolvedValue([
+      { method: "CASH", _count: { _all: 1 }, _sum: { amount: 50 } },
+    ]);
+    prisma.orderPayment.findMany.mockResolvedValue([
+      { amount: 50, method: "CASH", createdBy: jobCreator },
+    ]);
+    const result = await cashReport(prisma, techScope, "UTC", NOW);
+    expect(result.summary.totalCollected).toBe(50);
+    expect(result.largestPayment?.location).toBe("ORDER");
+    expect(prisma.orderPayment.groupBy.mock.calls[0][0].where).toMatchObject({
+      voidedAt: null,
+      createdById: "t1",
+    });
+    expect(prisma.orderPayment.findMany.mock.calls[0][0].where).toEqual(
+      prisma.orderPayment.groupBy.mock.calls[0][0].where
+    );
   });
 });

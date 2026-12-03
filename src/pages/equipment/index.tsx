@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { EquipmentHistory } from "@/components/modules/jobs/equipment-history";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
@@ -112,7 +113,13 @@ export default function EquipmentPage() {
                       {[item.brand, item.model].filter(Boolean).join(" ") ||
                         "—"}
                     </td>
-                    <td className="p-2">{item.serialNumber || "—"}</td>
+                    <td className="p-2">
+                      {item.serialNumber || "—"}
+                      <EquipmentHistory
+                        customerId={item.customer?.id}
+                        serial={item.serialNumber}
+                      />
+                    </td>
                     <td className="p-2">
                       {item.customer ? (
                         <Link

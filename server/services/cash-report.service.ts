@@ -14,7 +14,7 @@ interface CreatorInfo {
 interface RawPayment {
   amount: unknown;
   creator: CreatorInfo;
-  location: "JOB" | "POS";
+  location: "JOB" | "POS" | "ORDER";
   method: string;
 }
 
@@ -49,43 +49,70 @@ export async function computeCashReport(
     ...(isTechnician ? { createdById: scope.userId } : {}),
   };
 
-  const [jobMethodAgg, saleMethodAgg, jobPaymentRows, salePaymentRows] =
-    await Promise.all([
-      db.payment.groupBy({
-        by: ["method"],
-        where: jobWhere,
-        _count: { _all: true },
-        _sum: { amount: true },
-      }),
-      db.salePayment.groupBy({
-        by: ["method"],
-        where: { sale: saleWhere },
-        _count: { _all: true },
-        _sum: { amount: true },
-      }),
-      db.payment.findMany({
-        where: jobWhere,
-        select: {
-          amount: true,
-          method: true,
-          createdBy: { select: { id: true, name: true, username: true } },
-        },
-      }),
-      db.salePayment.findMany({
-        where: { sale: saleWhere },
-        select: {
-          amount: true,
-          method: true,
-          sale: {
-            select: {
-              createdBy: { select: { id: true, name: true, username: true } },
-            },
+  const orderWhere = { ...jobWhere, voidedAt: null };
+  const [
+    jobMethodAgg,
+    saleMethodAgg,
+    jobPaymentRows,
+    salePaymentRows,
+    orderMethodAgg,
+    orderRows,
+  ] = await Promise.all([
+    db.payment.groupBy({
+      by: ["method"],
+      where: jobWhere,
+      _count: { _all: true },
+      _sum: { amount: true },
+    }),
+    db.salePayment.groupBy({
+      by: ["method"],
+      where: { sale: saleWhere },
+      _count: { _all: true },
+      _sum: { amount: true },
+    }),
+    db.payment.findMany({
+      where: jobWhere,
+      select: {
+        amount: true,
+        method: true,
+        createdBy: { select: { id: true, name: true, username: true } },
+      },
+    }),
+    db.salePayment.findMany({
+      where: { sale: saleWhere },
+      select: {
+        amount: true,
+        method: true,
+        sale: {
+          select: {
+            createdBy: { select: { id: true, name: true, username: true } },
           },
         },
-      }),
-    ]);
+      },
+    }),
+    db.orderPayment.groupBy({
+      by: ["method"],
+      where: orderWhere,
+      _count: { _all: true },
+      _sum: { amount: true },
+    }),
+    db.orderPayment.findMany({
+      where: orderWhere,
+      select: {
+        amount: true,
+        method: true,
+        createdBy: { select: { id: true, name: true, username: true } },
+      },
+    }),
+  ]);
 
   const rows: RawPayment[] = [
+    ...orderRows.map((payment) => ({
+      amount: payment.amount,
+      creator: payment.createdBy,
+      location: "ORDER" as const,
+      method: payment.method,
+    })),
     ...jobPaymentRows.map((p) => ({
       amount: p.amount,
       creator: p.createdBy,
@@ -101,7 +128,7 @@ export async function computeCashReport(
   ];
 
   const methodTotals = new Map<string, { amount: number; count: number }>();
-  for (const agg of [...jobMethodAgg, ...saleMethodAgg]) {
+  for (const agg of [...jobMethodAgg, ...saleMethodAgg, ...orderMethodAgg]) {
     const entry = methodTotals.get(agg.method) ?? { amount: 0, count: 0 };
     entry.amount = toMoney(
       entry.amount + toMoney(Number(agg._sum.amount ?? 0))

@@ -4,6 +4,10 @@ export interface ErrorInfo {
 }
 
 export const ERRORS = {
+  DELIVERY_PROOF_REQUIRED: {
+    status: 409,
+    message: "errors.delivery_proof_required",
+  },
   // ── Auth ───────────────────────────────────────────────────────────────
   UNAUTHORIZED: { status: 401, message: "errors.unauthorized" },
   FORBIDDEN: { status: 403, message: "errors.forbidden" },

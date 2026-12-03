@@ -62,6 +62,8 @@ export async function add(
 
     await validateCategory(tx, "PART", input.customCategoryId);
     const created = await createPartRepo(tx, {
+      warrantyDays: input.warrantyDays,
+      warrantyCoverage: input.warrantyCoverage,
       customCategory: input.customCategoryId
         ? { connect: { id: input.customCategoryId } }
         : undefined,

@@ -13,6 +13,7 @@ import type { ApiError } from "@/lib/api";
 import api from "@/lib/api";
 import { useJobsStore } from "@/stores/jobs";
 import { usePartsCatalogStore } from "@/stores/parts-catalog";
+import { PartWarrantyFields } from "./part-warranty-fields";
 
 type Mode = "catalog" | "custom";
 
@@ -25,9 +26,13 @@ interface FormData {
   supplier: string;
   supplierId: string;
   unitPrice: string;
+  warrantyCoverage: string;
+  warrantyDays: string;
 }
 
 const INITIAL_FORM: FormData = {
+  warrantyDays: "",
+  warrantyCoverage: "",
   customCategoryId: "",
   supplierId: "",
   partName: "",
@@ -121,6 +126,8 @@ export default function AddPartDialog({
 
   const pickCatalogItem = useCallback((item: PartsCatalog) => {
     setForm({
+      warrantyDays: "",
+      warrantyCoverage: "",
       customCategoryId: item.customCategoryId ?? "",
       supplierId: item.supplierId ?? "",
       partId: item.id,
@@ -150,6 +157,9 @@ export default function AddPartDialog({
         category: form.category,
         unitPrice,
         quantity,
+        warrantyDays:
+          form.warrantyDays === "" ? null : Number(form.warrantyDays),
+        warrantyCoverage: form.warrantyCoverage || null,
         ...(form.supplier.trim() ? { supplier: form.supplier.trim() } : {}),
       });
       toast.success(t("job_part_success"));
@@ -183,6 +193,8 @@ export default function AddPartDialog({
     form.partName !== "" ||
     form.unitPrice !== "" ||
     form.quantity !== "1" ||
+    form.warrantyDays !== "" ||
+    form.warrantyCoverage !== "" ||
     form.supplier !== "" ||
     form.category !== "OTHER" ||
     form.partId !== undefined;
@@ -404,6 +416,16 @@ export default function AddPartDialog({
                   {t("catalog.new_inventory_part")}
                 </Button>
               )}
+              <PartWarrantyFields
+                coverage={form.warrantyCoverage}
+                days={form.warrantyDays}
+                onCoverage={(value) =>
+                  setForm((old) => ({ ...old, warrantyCoverage: value }))
+                }
+                onDays={(value) =>
+                  setForm((old) => ({ ...old, warrantyDays: value }))
+                }
+              />
               <div className="rounded-xl bg-surface-container-low p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-bold font-label text-on-surface-variant text-xs uppercase">

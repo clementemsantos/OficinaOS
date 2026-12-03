@@ -28,6 +28,8 @@ interface JobsState {
       customCategoryId?: string | null;
       supplierId?: string | null;
       partId?: string;
+      warrantyDays?: number | null;
+      warrantyCoverage?: string | null;
       partName: string;
       category: string;
       unitPrice: number;

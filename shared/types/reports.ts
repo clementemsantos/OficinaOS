@@ -189,7 +189,7 @@ export interface CashUserRow {
 
 export interface CashLargestPayment {
   amount: number;
-  location: "JOB" | "POS";
+  location: "JOB" | "POS" | "ORDER";
   method: string;
   userName: string;
 }

@@ -182,6 +182,8 @@ enum AiMessageFeedback {
 // ─────────────────────────────────────────────
 
 model User {
+  deliveryReceipts JobDelivery[]
+  pickupChallenges PickupChallenge[]
   atlasEntries        AtlasEntry[]      @relation("AtlasAuthor")
   atlasRevisions      AtlasRevision[]   @relation("AtlasRevisionEditor")
   orderPayments       OrderPayment[]    @relation("OrderPaymentCreated")
@@ -267,6 +269,9 @@ model Account {
 // ─────────────────────────────────────────────
 
 model Customer {
+  crmNotes String @default("") @db.Text
+  crmTags String[] @default([])
+  nextFollowUpAt DateTime? @db.Timestamptz
   marketingLeads       MarketingLead[]
   customCategoryId     String?
   customCategory       CatalogCategory?      @relation(fields: [customCategoryId], references: [id], onDelete: SetNull)
@@ -450,6 +455,8 @@ model SalePayment {
 // ─────────────────────────────────────────────
 
 model Job {
+  pickupChallenge PickupChallenge?
+  deliveryReceipt JobDelivery?
   purchaseOrders PurchaseOrder[]
   id             String          @id @default(cuid())
   jobCode        String          @unique
@@ -760,6 +767,8 @@ model PartsCatalog {
 // ─────────────────────────────────────────────
 
 model JobPart {
+  warrantyDays Int?
+  warrantyCoverage String? @db.VarChar(1000)
   rmaQuantity           Int              @default(0)
   supplierRmaDeductions SupplierRma[]    @relation("RmaJobPart")
   supplierId            String?
@@ -2032,4 +2041,36 @@ model MarketingLead {
   @@index([customerId])
   @@index([followUpDate])
   @@map("marketing_leads")
+}
+
+
+model PickupChallenge {
+  id String @id @default(cuid())
+  jobId String @unique
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  codeHash String @db.VarChar(64)
+  expiresAt DateTime @db.Timestamptz
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @db.Timestamptz
+  consumedAt DateTime? @db.Timestamptz
+  @@map("pickup_challenges")
+}
+
+model JobDelivery {
+  id String @id @default(cuid())
+  jobId String @unique
+  job Job @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  unpaidBalance Decimal @default(0) @db.Decimal(14, 2)
+  recipientName String @db.VarChar(160)
+  method String @db.VarChar(10)
+  manualReason String? @db.VarChar(500)
+  document Json
+  documentHash String @db.VarChar(64)
+  signatureDataUrl String @db.Text
+  proofHash String @db.VarChar(64)
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@map("job_deliveries")
 }
