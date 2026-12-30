@@ -6,7 +6,7 @@ import {
 } from "@shared/constants/workflow";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Can } from "@/components/modules/can";
 import { JobCodePicker } from "@/components/modules/catalog/job-code-picker";
@@ -193,6 +193,9 @@ export default function TasksPage() {
         {t("tasks.title")}
         {entityType && ` · ${t(`workflow.types.${entityType}`)}`}
       </h1>
+      <Link className="inline-block font-semibold underline" to="/tasks/day">
+        {t("dayPanel.title")}
+      </Link>
       <WorkflowStatesManager onChanged={load} />
       <Can perm={WORKFLOW_PERMISSIONS[entityType ?? "GENERAL"].edit}>
         <form

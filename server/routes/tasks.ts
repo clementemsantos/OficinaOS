@@ -3,6 +3,7 @@ import {
   WORKFLOW_TYPES,
   type WorkflowType,
 } from "@shared/constants/workflow";
+import { dayBounds } from "@shared/day-agenda";
 import { AppError } from "@shared/errors/app-error.js";
 import {
   createTaskRuleSchema,
@@ -94,6 +95,19 @@ async function taskScope(req: FastifyRequest) {
   };
 }
 
+function scheduledFilter(day: string | undefined, completed: string) {
+  if (!day) {
+    return {};
+  }
+  const range = dayBounds(day);
+  return {
+    scheduledAt: {
+      lt: range.end,
+      ...(completed === "true" ? { gte: range.start } : {}),
+    },
+  };
+}
+
 export const tasksRoutes: FastifyPluginAsync = (app) => {
   app.addHook("preHandler", requirePermission({ jobs: ["view"] }));
   app.get("/", async (req) => {
@@ -109,9 +123,11 @@ export const tasksRoutes: FastifyPluginAsync = (app) => {
       await authorizeWorkflow(req, "JOB", "view", jobId);
     }
     const scope = await taskScope(req);
+
     const data = await app.prisma.workshopTask.findMany({
       where: {
         ...scope.where,
+        ...scheduledFilter(parsed.data.day, completed),
         ...(entityType ? { entityType } : {}),
         ...(entityId ? { entityId } : {}),
         ...(jobId ? { jobId } : {}),
