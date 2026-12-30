@@ -3,6 +3,7 @@ import {
   WORKFLOW_TYPES,
   type WorkflowType,
 } from "@shared/constants/workflow";
+import { dayBounds } from "@shared/day-agenda";
 import { AppError } from "@shared/errors/app-error.js";
 import {
   createTaskRuleSchema,
@@ -60,21 +61,49 @@ async function taskScope(req: FastifyRequest) {
         },
         select: { id: true },
       });
+  const role = getRole(req);
+  const userId = getUserId(req);
+  // TECHNICIAN: only unlinked tasks (no jobId) or tasks whose job is
+  // assigned to them — covers entityType !== JOB when jobId still points
+  // at another technician's repair. OWNER / FRONT_DESK see the shop.
+  const technicianJobScope =
+    role === "TECHNICIAN"
+      ? {
+          OR: [{ jobId: null }, { job: { technicianId: userId } }],
+        }
+      : {};
+  const returnScope = scopedReturns
+    ? {
+        OR: [
+          { entityType: { not: "RETURN" } },
+          {
+            entityType: "RETURN",
+            entityId: { in: scopedReturns.map((claim) => claim.id) },
+          },
+        ],
+      }
+    : {};
+  const andFilters = [returnScope, technicianJobScope].filter(
+    (clause) => Object.keys(clause).length > 0
+  );
   return {
     editableTypes,
     where: {
       entityType: { in: allowedTypes },
-      ...(scopedReturns
-        ? {
-            OR: [
-              { entityType: { not: "RETURN" } },
-              {
-                entityType: "RETURN",
-                entityId: { in: scopedReturns.map((claim) => claim.id) },
-              },
-            ],
-          }
-        : {}),
+      ...(andFilters.length > 0 ? { AND: andFilters } : {}),
+    },
+  };
+}
+
+function scheduledFilter(day: string | undefined, completed: string) {
+  if (!day) {
+    return {};
+  }
+  const range = dayBounds(day);
+  return {
+    scheduledAt: {
+      lt: range.end,
+      ...(completed === "true" ? { gte: range.start } : {}),
     },
   };
 }
@@ -94,9 +123,11 @@ export const tasksRoutes: FastifyPluginAsync = (app) => {
       await authorizeWorkflow(req, "JOB", "view", jobId);
     }
     const scope = await taskScope(req);
+
     const data = await app.prisma.workshopTask.findMany({
       where: {
         ...scope.where,
+        ...scheduledFilter(parsed.data.day, completed),
         ...(entityType ? { entityType } : {}),
         ...(entityId ? { entityId } : {}),
         ...(jobId ? { jobId } : {}),

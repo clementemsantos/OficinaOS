@@ -1,4 +1,14 @@
 {
+  "dayPanel": {
+    "title": "Daily overview",
+    "today": "Today",
+    "refresh": "Refresh",
+    "empty": "No tasks for this day.",
+    "done": "Completed",
+    "overdue": "Overdue",
+    "open": "Within deadline",
+    "note": "Current status of scheduled tasks and earlier pending items. Lisbon time."
+  },
   "actions": "Actions",
   "activate_part": "Activate",
   "activate_repair": "Activate",

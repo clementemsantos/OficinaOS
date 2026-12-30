@@ -45,6 +45,10 @@ export const taskListSchema = z.object({
   entityId: z.string().min(1).optional(),
   jobId: z.string().min(1).optional(),
   completed: z.enum(["true", "false"]).default("false"),
+  day: z.iso
+    .date()
+    .refine((day) => day >= "1900-01-01" && day <= "9998-12-31")
+    .optional(),
   cursor: z.string().optional(),
 });
 

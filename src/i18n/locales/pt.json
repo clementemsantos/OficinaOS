@@ -1,4 +1,14 @@
 {
+  "dayPanel": {
+    "title": "Painel do Dia",
+    "today": "Hoje",
+    "refresh": "Atualizar",
+    "empty": "Sem tarefas para este dia.",
+    "done": "Concluídas",
+    "overdue": "Em atraso",
+    "open": "Por concluir dentro do prazo",
+    "note": "Estado atual das tarefas do dia e das pendências anteriores. Horário de Lisboa."
+  },
   "actions": "Ações",
   "activate_part": "Ativar",
   "activate_repair": "Ativar",

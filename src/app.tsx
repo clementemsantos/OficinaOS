@@ -43,6 +43,7 @@ const PurchaseOrdersPage = lazy(() => import("@/pages/purchase-orders"));
 const OperationsPage = lazy(() => import("@/pages/operations"));
 const MarketingPage = lazy(() => import("@/pages/marketing"));
 const BusinessPage = lazy(() => import("@/pages/business"));
+const DayPage = lazy(() => import("@/pages/tasks/day"));
 const TasksPage = lazy(() => import("@/pages/tasks"));
 const JobDetailPage = lazy(() => import("@/pages/jobs/detail"));
 const NotificationsPage = lazy(() => import("@/pages/notifications"));
@@ -280,6 +281,14 @@ export default function App() {
                   </DashboardLayout>
                 }
                 path="/tasks"
+              />
+              <Route
+                element={
+                  <DashboardLayout>
+                    <DayPage />
+                  </DashboardLayout>
+                }
+                path="/tasks/day"
               />
             </Route>
             <Route

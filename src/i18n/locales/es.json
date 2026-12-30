@@ -1,4 +1,14 @@
 {
+  "dayPanel": {
+    "title": "Panel del día",
+    "today": "Hoy",
+    "refresh": "Actualizar",
+    "empty": "Sin tareas para este día.",
+    "done": "Completadas",
+    "overdue": "Atrasadas",
+    "open": "En plazo",
+    "note": "Estado actual de las tareas del día y pendientes anteriores. Hora de Lisboa."
+  },
   "actions": "Acciones",
   "activate_part": "Activar",
   "activate_repair": "Activar",

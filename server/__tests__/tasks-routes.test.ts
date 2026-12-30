@@ -7,7 +7,11 @@ function buildApp(canEditSettings: boolean) {
   const app = Fastify();
   const findMany = vi.fn(async () => []);
   app.decorate("prisma", {
-    job: { findUnique: vi.fn(async () => ({ id: "j1" })) },
+    job: {
+      findUnique: vi.fn(async () => ({ id: "j1" })),
+      findFirst: vi.fn(async () => ({ id: "j1" })),
+    },
+    returnClaim: { findMany: vi.fn(async () => []) },
     taskRule: { findMany },
     workshopTask: { findMany },
   } as never);
@@ -67,6 +71,62 @@ describe("task routes", () => {
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ jobId: "j1", completedAt: null }),
+      })
+    );
+    await app.close();
+  });
+
+  it("scopes TECHNICIAN tasks to unlinked or own-job rows", async () => {
+    const { app, findMany } = buildApp(false);
+    const res = await app.inject({ method: "GET", url: "/api/tasks" });
+    expect(res.statusCode).toBe(200);
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            {
+              OR: [{ jobId: null }, { job: { technicianId: "u1" } }],
+            },
+          ]),
+        }),
+      })
+    );
+    await app.close();
+  });
+});
+
+describe("daily task filters", () => {
+  it("rejects invalid dates", async () => {
+    const { app, findMany } = buildApp(false);
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/tasks?day=2027-02-29",
+    });
+    expect(res.statusCode).toBe(400);
+    expect(findMany).not.toHaveBeenCalled();
+    await app.close();
+  });
+  it.each([
+    "false",
+    "true",
+  ])("retains technician scope for completed=%s", async (completed) => {
+    const { app, findMany } = buildApp(false);
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/tasks?day=2027-03-28&completed=${completed}`,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.any(Array),
+          scheduledAt: {
+            lt: new Date("2027-03-28T23:00Z"),
+            ...(completed === "true"
+              ? { gte: new Date("2027-03-28T00:00Z") }
+              : {}),
+          },
+        }),
       })
     );
     await app.close();
